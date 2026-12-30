@@ -1,5 +1,4 @@
 import { applyMove, getPseudoLegalMoves } from "./moves";
-import { isInsideBoard } from "./position";
 import type { Board, Color, Move, Position } from "./types";
 
 export type PositionStatus = "playing" | "check" | "checkmate" | "stalemate";
