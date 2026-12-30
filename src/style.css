@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+:root { font-family: "DM Sans", sans-serif; color: #f3f0e9; background: #101311; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 70% 40%, #1c2821 0%, #101311 55%); }
+button { font: inherit; }
+.app-shell { width: min(1180px, calc(100% - 64px)); margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff13; }
+.brand { color: #f4f1e9; font-size: 25px; font-weight: 700; letter-spacing: -1.5px; text-decoration: none; }
+.brand span { color: #b7d58b; }
+.version, .eyebrow, .board-heading, .board-footer, .site-footer { font-family: "DM Mono", monospace; letter-spacing: 1.4px; font-size: 10px; color: #8e9b8e; }
+.layout { display: grid; grid-template-columns: minmax(260px, 0.8fr) minmax(320px, 1fr); align-items: center; gap: clamp(36px, 8vw, 110px); flex: 1; padding: 54px 0; }
+.eyebrow { color: #b7d58b; margin: 0 0 22px; }
+h1 { font-size: clamp(42px, 5.2vw, 68px); letter-spacing: -3.8px; line-height: 1.02; margin: 0; font-weight: 600; }
+h1 em { font-family: "Playfair Display", serif; color: #b7d58b; font-weight: 600; }
+.subtitle { color: #a4ada3; line-height: 1.7; max-width: 340px; margin: 24px 0 32px; font-size: 14px; }
+.status-card { display: flex; align-items: center; gap: 13px; padding: 15px 17px; border: 1px solid #ffffff18; background: #ffffff08; border-radius: 9px; width: min(100%, 290px); }
+.turn-dot { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.turn-dot.white { background: #f2eee4; box-shadow: 0 0 14px #f2eee477; }
+.turn-dot.black { background: #27302a; border: 1px solid #829080; }
+.status-card strong, .status-card small { display: block; }
+.status-card strong { font-size: 13px; font-weight: 600; }
+.status-card small { color: #879287; font-size: 11px; margin-top: 3px; }
+.reset-button { margin-top: 18px; border: 1px solid #b7d58b55; border-radius: 6px; background: #b7d58b12; color: #cce5a4; padding: 11px 16px; cursor: pointer; font-size: 12px; }
+.reset-button:hover { background: #b7d58b25; }
+.footnote { color: #68756b; font-size: 10px; margin-top: 25px; line-height: 1.5; }
+.board-panel { width: 100%; max-width: 570px; justify-self: end; }
+.board-heading, .board-footer { display: flex; justify-content: space-between; padding: 0 2px 13px; font-size: 9px; }
+.chessboard { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border: 7px solid #29342b; border-radius: 5px; overflow: hidden; box-shadow: 0 25px 80px #0008, 0 0 0 1px #ffffff12; }
+.square { border: 0; padding: 0; aspect-ratio: 1; display: grid; place-items: center; position: relative; cursor: pointer; }
+.square.light { background: #d7ddc7; }
+.square.dark { background: #71866c; }
+.square.selected { background: #b7d58b; }
+.square.target::after { content: ""; position: absolute; inset: 0; background: #c9e69a35; pointer-events: none; }
+.square:hover { filter: brightness(1.09); }
+.piece { position: relative; z-index: 1; font-family: "DejaVu Sans", sans-serif; font-size: clamp(25px, 5.4vw, 54px); line-height: 1; user-select: none; }
+.white-piece { color: #fffdf2; text-shadow: 0 2px 2px #29342b, 0 0 2px #29342b; }
+.black-piece { color: #202a23; text-shadow: 0 1px 1px #ffffff55; }
+.move-dot { width: 22%; aspect-ratio: 1; border-radius: 50%; background: #243b2c66; z-index: 2; }
+.capture-ring { position: absolute; inset: 5%; border: 5px solid #243b2c80; border-radius: 50%; z-index: 2; }
+.board-footer { padding: 13px 2px 0; }
+.site-footer { display: flex; justify-content: space-between; border-top: 1px solid #ffffff13; padding: 20px 0; font-size: 9px; }
+@media (max-width: 760px) { .app-shell { width: min(100% - 32px, 520px); } .layout { grid-template-columns: 1fr; gap: 32px; padding: 42px 0; } h1 { font-size: clamp(42px, 12vw, 60px); } .subtitle { margin: 16px 0 22px; } .status-card { display: inline-flex; } .reset-button { margin-left: 10px; } .footnote { margin-top: 14px; } .board-panel { justify-self: center; } .piece { font-size: clamp(25px, 8vw, 48px); } .version { font-size: 8px; } }
