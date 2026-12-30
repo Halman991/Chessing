@@ -60,7 +60,7 @@ export function getLegalMoves(board: Board, from: Position): Move[] {
   const piece = board[from.row]?.[from.col];
   if (!piece) return [];
   return getPseudoLegalMoves(board, from).filter((move) =>
-    !isKingInCheck(applyMove(board, move), piece.color),
+    move.captured?.type !== "king" && !isKingInCheck(applyMove(board, move), piece.color),
   );
 }
 
