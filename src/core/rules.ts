@@ -1,82 +1,44 @@
 import { applyMove, getPseudoLegalMoves } from "./moves";
-import type { Board, Color, Move, Position } from "./types";
-
-export type PositionStatus = "playing" | "check" | "checkmate" | "stalemate";
-
-function pieceAttacks(board: Board, from: Position, target: Position): boolean {
-  const piece = board[from.row][from.col];
-  if (!piece) return false;
-  const dr = target.row - from.row;
-  const dc = target.col - from.col;
-  const absRow = Math.abs(dr);
-  const absCol = Math.abs(dc);
-
-  if (piece.type === "pawn") {
-    const direction = piece.color === "white" ? -1 : 1;
-    return dr === direction && absCol === 1;
-  }
-  if (piece.type === "knight") return (absRow === 2 && absCol === 1) || (absRow === 1 && absCol === 2);
-  if (piece.type === "king") return Math.max(absRow, absCol) === 1;
-
-  const diagonal = absRow === absCol && absRow > 0;
-  const straight = (dr === 0) !== (dc === 0);
-  if (piece.type === "bishop" && !diagonal) return false;
-  if (piece.type === "rook" && !straight) return false;
-  if (piece.type === "queen" && !diagonal && !straight) return false;
-
-  const rowStep = Math.sign(dr);
-  const colStep = Math.sign(dc);
-  let row = from.row + rowStep;
-  let col = from.col + colStep;
-  while (row !== target.row || col !== target.col) {
-    if (board[row][col]) return false;
-    row += rowStep;
-    col += colStep;
-  }
-  return true;
+import type { Board, CastlingRights, Color, Move, Position } from "./types";
+export type PositionStatus="playing"|"check"|"checkmate"|"stalemate";
+export const initialCastlingRights:CastlingRights={whiteKingSide:true,whiteQueenSide:true,blackKingSide:true,blackQueenSide:true};
+function pieceAttacks(board:Board,from:Position,target:Position):boolean {
+ const p=board[from.row][from.col]; if(!p)return false; const dr=target.row-from.row,dc=target.col-from.col,ar=Math.abs(dr),ac=Math.abs(dc);
+ if(p.type==="pawn")return dr===(p.color==="white"?-1:1)&&ac===1;
+ if(p.type==="knight")return(ar===2&&ac===1)||(ar===1&&ac===2);
+ if(p.type==="king")return Math.max(ar,ac)===1;
+ const diag=ar===ac&&ar>0, straight=(dr===0)!==(dc===0);
+ if(p.type==="bishop"&&!diag)return false; if(p.type==="rook"&&!straight)return false;
+ if(p.type==="queen"&&!diag&&!straight)return false;
+ const rs=Math.sign(dr),cs=Math.sign(dc);let r=from.row+rs,c=from.col+cs;
+ while(r!==target.row||c!==target.col){if(board[r][c])return false;r+=rs;c+=cs;}return true;
 }
-
-export function isSquareAttacked(board: Board, target: Position, byColor: Color): boolean {
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      if (board[row][col]?.color === byColor && pieceAttacks(board, { row, col }, target)) return true;
-    }
-  }
-  return false;
+export function isSquareAttacked(board:Board,target:Position,byColor:Color):boolean {
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(board[r][c]?.color===byColor&&pieceAttacks(board,{row:r,col:c},target))return true;return false;
 }
-
-export function isKingInCheck(board: Board, color: Color): boolean {
-  let king: Position | null = null;
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      const piece = board[row][col];
-      if (piece?.color === color && piece.type === "king") king = { row, col };
-    }
-  }
-  return king !== null && isSquareAttacked(board, king, color === "white" ? "black" : "white");
+export function isKingInCheck(board:Board,color:Color):boolean {
+ let king:Position|null=null;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=board[r][c];if(p?.color===color&&p.type==="king")king={row:r,col:c};}
+ return king!==null&&isSquareAttacked(board,king,color==="white"?"black":"white");
 }
-
-export function getLegalMoves(board: Board, from: Position): Move[] {
-  const piece = board[from.row]?.[from.col];
-  if (!piece) return [];
-  return getPseudoLegalMoves(board, from).filter((move) =>
-    move.captured?.type !== "king" && !isKingInCheck(applyMove(board, move), piece.color),
-  );
+function castleMoves(board:Board,from:Position,rights:CastlingRights):Move[] {
+ const king=board[from.row]?.[from.col];if(!king||king.type!=="king"||from.col!==4||isKingInCheck(board,king.color))return[];
+ const row=king.color==="white"?7:0;if(from.row!==row)return[];const enemy=king.color==="white"?"black":"white";const out:Move[]=[];
+ const ks=king.color==="white"?rights.whiteKingSide:rights.blackKingSide;
+ const qs=king.color==="white"?rights.whiteQueenSide:rights.blackQueenSide;
+ if(ks&&board[row][7]?.type==="rook"&&board[row][7]?.color===king.color&&!board[row][5]&&!board[row][6]&&!isSquareAttacked(board,{row,col:5},enemy)&&!isSquareAttacked(board,{row,col:6},enemy))
+ out.push({from,to:{row,col:6},piece:king,captured:null,castle:"kingSide"});
+ if(qs&&board[row][0]?.type==="rook"&&board[row][0]?.color===king.color&&!board[row][1]&&!board[row][2]&&!board[row][3]&&!isSquareAttacked(board,{row,col:3},enemy)&&!isSquareAttacked(board,{row,col:2},enemy))
+ out.push({from,to:{row,col:2},piece:king,captured:null,castle:"queenSide"});return out;
 }
-
-export function getAllLegalMoves(board: Board, color: Color): Move[] {
-  const moves: Move[] = [];
-  for (let row = 0; row < 8; row += 1) {
-    for (let col = 0; col < 8; col += 1) {
-      if (board[row][col]?.color === color) moves.push(...getLegalMoves(board, { row, col }));
-    }
-  }
-  return moves;
+export function getLegalMoves(board:Board,from:Position,rights:CastlingRights=initialCastlingRights,enPassantTarget:Position|null=null):Move[] {
+ const piece=board[from.row]?.[from.col];if(!piece)return[];const pseudo=getPseudoLegalMoves(board,from,enPassantTarget);
+ if(piece.type==="king")pseudo.push(...castleMoves(board,from,rights));
+ return pseudo.filter(m=>m.captured?.type!=="king"&&!isKingInCheck(applyMove(board,m),piece.color));
 }
-
-export function getPositionStatus(board: Board, turn: Color): PositionStatus {
-  const checked = isKingInCheck(board, turn);
-  const hasMoves = getAllLegalMoves(board, turn).length > 0;
-  if (!hasMoves) return checked ? "checkmate" : "stalemate";
-  return checked ? "check" : "playing";
+export function getAllLegalMoves(board:Board,color:Color,rights:CastlingRights=initialCastlingRights,enPassantTarget:Position|null=null):Move[] {
+ const out:Move[]=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++)if(board[r][c]?.color===color)out.push(...getLegalMoves(board,{row:r,col:c},rights,enPassantTarget));return out;
+}
+export function getPositionStatus(board:Board,turn:Color,rights:CastlingRights=initialCastlingRights,enPassantTarget:Position|null=null):PositionStatus {
+ const check=isKingInCheck(board,turn),moves=getAllLegalMoves(board,turn,rights,enPassantTarget).length>0;
+ return moves?(check?"check":"playing"):(check?"checkmate":"stalemate");
 }
