@@ -52,8 +52,12 @@ export default function App() {
   const evaluation = useMemo(() => analysePosition(board, turn), [board, turn]);
 
   function commitMove(move: Move) {
-    setBoard((current) => applyMove(current, move));
-    setCastlingRights((current) => updateRights(current, move));
+    const completedMove = move.piece.type === "pawn" && (move.to.row === 0 || move.to.row === 7) && !move.promotion
+      ? { ...move, promotion: "queen" as const } : move;
+    const annotation = annotateMove(board, completedMove, turn);
+    setMoveHistory((history) => [...history, { move: completedMove, annotation }]);
+    setBoard((current) => applyMove(current, completedMove));
+    setCastlingRights((current) => updateRights(current, completedMove));
     setEnPassantTarget(move.piece.type === "pawn" && Math.abs(move.to.row - move.from.row) === 2
       ? { row: (move.to.row + move.from.row) / 2, col: move.from.col } : null);
     setTurn((current) => oppositeColor(current));
