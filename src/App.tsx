@@ -118,7 +118,8 @@ export default function App() {
               </button>;
             }))}
           </div>
-          <div className="board-footer"><span>♙ WHITE</span><span>♟ BLACK</span></div>\n          <section className="move-review"><div className="engine-heading"><span>MOVE REVIEW</span><span>{moveHistory.length} PLIES</span></div>{moveHistory.length === 0 ? <p>Play a move to receive an engine mark.</p> : <ol>{moveHistory.map((entry, index) => <li key={index}><span>{index + 1}. {String.fromCharCode(97 + entry.move.from.col)}{8 - entry.move.from.row} → {String.fromCharCode(97 + entry.move.to.col)}{8 - entry.move.to.row}</span><strong title={entry.annotation.label}>{entry.annotation.mark}</strong><small>{entry.annotation.label}</small></li>)}</ol>}</section>
+          <div className="board-footer"><span>♙ WHITE</span><span>♟ BLACK</span></div>
+          <section className="move-review"><div className="engine-heading"><span>MOVE REVIEW</span><span>{moveHistory.length} PLIES</span></div>{moveHistory.length === 0 ? <p>Play a move to receive an engine mark.</p> : <ol>{moveHistory.map((entry, index) => <li key={index}><span>{index + 1}. {String.fromCharCode(97 + entry.move.from.col)}{8 - entry.move.from.row} → {String.fromCharCode(97 + entry.move.to.col)}{8 - entry.move.to.row}</span><strong title={entry.annotation.label}>{entry.annotation.mark}</strong><small>{entry.annotation.label}</small></li>)}</ol>}</section>
           {pendingPromotion && <div className="promotion-panel"><strong>Choose promotion</strong><div>{promotionChoices.map((choice) => <button key={choice} onClick={() => commitMove({ ...pendingPromotion, promotion: choice })} aria-label={`Promote to ${choice}`}>{symbols[turn][choice]}</button>)}</div></div>}
         </div>
       </section>
