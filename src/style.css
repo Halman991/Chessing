@@ -48,3 +48,12 @@ h1 em { font-family: "Playfair Display", serif; color: #b7d58b; font-weight: 600
 .promotion-panel button { width: 42px; height: 42px; border: 1px solid #ffffff22; border-radius: 6px; background: #b7d58b18; color: #f3f0e9; font-size: 29px; cursor: pointer; }
 .promotion-panel button:hover { background: #b7d58b40; }
 @media (max-width: 420px) { .promotion-panel { align-items: flex-start; flex-direction: column; } }
+
+.engine-card,.move-review { margin-top: 16px; padding: 15px; border: 1px solid #b7d58b33; border-radius: 9px; background: #ffffff08; display: flex; flex-direction: column; gap: 8px; }
+.engine-heading { display: flex; justify-content: space-between; gap: 12px; color: #a9c987; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.engine-card > strong { color: #f0eee7; font-size: 15px; }
+.engine-card > small,.move-review p,.move-review li small { color: #a9a9a1; font-size: 11px; }
+.move-review ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
+.move-review li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 7px 0; border-bottom: 1px solid #ffffff10; color: #eee; font-size: 12px; }
+.move-review li strong { grid-column: 2; grid-row: 1 / span 2; color: #cce5a4; font-size: 19px; }
+.move-review li small { grid-column: 1; }
