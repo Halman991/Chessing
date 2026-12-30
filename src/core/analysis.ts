@@ -110,7 +110,7 @@ export function annotateMove(before: Board, played: Move, mover: Color): MoveAnn
   if (hanging && played.piece.type !== "pawn" && loss <= 65) {
     return { mark: "Sacrifice", label: "Material offered for compensation", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
-  if (hanging && loss > 65) {
+  if (hanging) {
     return { mark: "Hanger", label: "This piece can be captured", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
 
