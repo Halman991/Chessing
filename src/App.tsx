@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { applyMove, getPseudoLegalMoves } from "./core/moves";
+import { applyMove } from "./core/moves";
+import { getLegalMoves, getPositionStatus } from "./core/rules";
 import { createInitialBoard, oppositeColor } from "./core/board";
 import { samePosition } from "./core/position";
 import type { Board, Color, Move, Position } from "./core/types";
@@ -17,6 +18,8 @@ export default function App() {
   const [moveCount, setMoveCount] = useState(0);
 
   const destinations = useMemo(() => new Set(legalMoves.map((move) => move.to.row * 8 + move.to.col)), [legalMoves]);
+  const positionStatus = getPositionStatus(board, turn);
+  const statusText = positionStatus === "checkmate" ? "Checkmate" : positionStatus === "stalemate" ? "Stalemate" : positionStatus === "check" ? "King in check" : (turn === "white" ? "White" : "Black") + " to move";
 
   function chooseSquare(position: Position) {
     const piece = board[position.row][position.col];
@@ -35,7 +38,7 @@ export default function App() {
 
     if (piece?.color === turn) {
       setSelected(position);
-      setLegalMoves(getPseudoLegalMoves(board, position));
+      setLegalMoves(getLegalMoves(board, position));
       return;
     }
 
@@ -65,7 +68,7 @@ export default function App() {
           <p className="subtitle">A custom-built chess foundation. The board is only the beginning.</p>
           <div className="status-card">
             <span className={turn === "white" ? "turn-dot white" : "turn-dot black"} />
-            <div><strong>{turn === "white" ? "White" : "Black"} to move</strong><small>{moveCount} moves played</small></div>
+            <div><strong>{statusText}</strong><small>{moveCount} moves played</small></div>
           </div>
           <button className="reset-button" onClick={resetGame}>↻ New game</button>
           <p className="footnote">Local foundation build · No accounts or online play yet</p>
