@@ -58,8 +58,8 @@ export default function App() {
     setMoveHistory((history) => [...history, { move: completedMove, annotation }]);
     setBoard((current) => applyMove(current, completedMove));
     setCastlingRights((current) => updateRights(current, completedMove));
-    setEnPassantTarget(move.piece.type === "pawn" && Math.abs(move.to.row - move.from.row) === 2
-      ? { row: (move.to.row + move.from.row) / 2, col: move.from.col } : null);
+    setEnPassantTarget(completedMove.piece.type === "pawn" && Math.abs(completedMove.to.row - completedMove.from.row) === 2
+      ? { row: (completedMove.to.row + completedMove.from.row) / 2, col: completedMove.from.col } : null);
     setTurn((current) => oppositeColor(current));
     setMoveCount((count) => count + 1);
     setSelected(null);
