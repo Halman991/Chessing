@@ -10,8 +10,10 @@ export interface PositionEvaluation {
   bestMove: Move | null;
 }
 
+export type MoveMark = "Godly" | "Sacrifice" | "Setup" | "Unholy Blunder" | "Why?" | "Hanger";
+
 export interface MoveAnnotation {
-  mark: "!!" | "!" | "!?" | "=" | "?!" | "?" | "??";
+  mark: MoveMark;
   label: string;
   centipawnLoss: number;
   beforeScore: number;
@@ -78,30 +80,54 @@ export function analysePosition(board: Board, turn: Color): PositionEvaluation {
       bestMove = move;
     }
   }
-  const advantage = bestScore;
-  const label = Math.abs(advantage) < 35 ? "Roughly equal" : advantage > 0 ? "White is better" : "Black is better";
+  const label = Math.abs(bestScore) < 35 ? "Roughly equal" : bestScore > 0 ? "White is better" : "Black is better";
   return { score: bestScore, label, bestMove };
+}
+
+function sameMove(a: Move, b: Move): boolean {
+  return a.from.row === b.from.row && a.from.col === b.from.col &&
+    a.to.row === b.to.row && a.to.col === b.to.col && a.promotion === b.promotion;
 }
 
 export function annotateMove(before: Board, played: Move, mover: Color): MoveAnnotation {
   const best = analysePosition(before, mover);
   const after = applyMove(before, played);
-  const afterScore = search(after, mover === "white" ? "black" : "white", 1, 1);
+  const opponent = mover === "white" ? "black" : "white";
+  const afterScore = search(after, opponent, 1, 1);
   const actualForMover = mover === "white" ? afterScore : -afterScore;
   const bestForMover = best.score * (mover === "white" ? 1 : -1);
   const loss = Math.max(0, Math.round(bestForMover - actualForMover));
-  let mark: MoveAnnotation["mark"] = "=";
-  let label = "Best or near-best";
-  if (loss <= 10) { mark = "!"; label = "Excellent"; }
-  else if (loss <= 30) { mark = "!?"; label = "Interesting"; }
-  else if (loss <= 65) { mark = "="; label = "Playable"; }
-  else if (loss <= 120) { mark = "?!"; label = "Dubious"; }
-  else if (loss <= 250) { mark = "?"; label = "Mistake"; }
-  else { mark = "??"; label = "Blunder"; }
-  if (best.bestMove && best.bestMove.from.row === played.from.row && best.bestMove.from.col === played.from.col &&
-      best.bestMove.to.row === played.to.row && best.bestMove.to.col === played.to.col) {
-    mark = best.score > 99000 || best.score < -99000 ? "!!" : "!";
-    label = best.score > 99000 || best.score < -99000 ? "Forced winning move" : "Engine's top move";
+  const isBest = best.bestMove !== null && sameMove(best.bestMove, played);
+
+  // A hanging piece is one the opponent can legally capture immediately.
+  const hanging = played.piece.type !== "king" &&
+    getAllLegalMoves(after, opponent).some(reply =>
+      reply.to.row === played.to.row && reply.to.col === played.to.col &&
+      reply.captured !== undefined
+    );
+
+  // A sacrifice deliberately offers material while keeping the position viable.
+  if (hanging && played.piece.type !== "pawn" && loss <= 65) {
+    return { mark: "Sacrifice", label: "Material offered for compensation", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
-  return { mark, label, centipawnLoss: loss, beforeScore: best.score, afterScore };
+  if (hanging && loss > 65) {
+    return { mark: "Hanger", label: "This piece can be captured", centipawnLoss: loss, beforeScore: best.score, afterScore };
+  }
+
+  // A setup prepares an immediate engine-recommended tactical follow-up.
+  const followUp = analysePosition(after, opponent).bestMove;
+  const preparesTactic = followUp !== null && (followUp.captured !== undefined || followUp.promotion !== undefined);
+  if (preparesTactic && loss <= 65 && !isBest) {
+    return { mark: "Setup", label: "Sets up a strong follow-up", centipawnLoss: loss, beforeScore: best.score, afterScore };
+  }
+  if (loss > 250) {
+    return { mark: "Unholy Blunder", label: "A move that seriously worsens the position", centipawnLoss: loss, beforeScore: best.score, afterScore };
+  }
+  if (isBest && loss <= 10) {
+    return { mark: "Godly", label: "The engine's top move", centipawnLoss: loss, beforeScore: best.score, afterScore };
+  }
+  if (loss > 120) {
+    return { mark: "Why?", label: "The engine cannot find a convincing reason for this move", centipawnLoss: loss, beforeScore: best.score, afterScore };
+  }
+  return { mark: "Why?", label: loss <= 10 ? "A sensible move, but not the engine's first choice" : "The engine sees a better continuation", centipawnLoss: loss, beforeScore: best.score, afterScore };
 }
