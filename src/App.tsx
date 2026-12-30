@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { applyMove } from "./core/moves";
+import { analysePosition, annotateMove, type MoveAnnotation } from "./core/analysis";
 import { getLegalMoves, getPositionStatus, initialCastlingRights } from "./core/rules";
 import { createInitialBoard, oppositeColor } from "./core/board";
 import { samePosition } from "./core/position";
@@ -10,6 +11,7 @@ const symbols = {
   black: { king: "♚", queen: "♛", rook: "♜", bishop: "♝", knight: "♞", pawn: "♟" },
 };
 const promotionChoices = ["queen", "rook", "bishop", "knight"] as const;
+type MarkedMove = { move: Move; annotation: MoveAnnotation };
 
 function updateRights(rights: CastlingRights, move: Move): CastlingRights {
   const next = { ...rights };
@@ -39,6 +41,7 @@ export default function App() {
   const [selected, setSelected] = useState<Position | null>(null);
   const [legalMoves, setLegalMoves] = useState<Move[]>([]);
   const [moveCount, setMoveCount] = useState(0);
+  const [moveHistory, setMoveHistory] = useState<MarkedMove[]>([]);
   const [castlingRights, setCastlingRights] = useState<CastlingRights>(initialCastlingRights);
   const [enPassantTarget, setEnPassantTarget] = useState<Position | null>(null);
   const [pendingPromotion, setPendingPromotion] = useState<Move | null>(null);
@@ -46,6 +49,7 @@ export default function App() {
   const destinations = useMemo(() => new Set(legalMoves.map((move) => move.to.row * 8 + move.to.col)), [legalMoves]);
   const positionStatus = getPositionStatus(board, turn, castlingRights, enPassantTarget);
   const statusText = positionStatus === "checkmate" ? "Checkmate" : positionStatus === "stalemate" ? "Stalemate" : positionStatus === "check" ? "King in check" : (turn === "white" ? "White" : "Black") + " to move";
+  const evaluation = useMemo(() => analysePosition(board, turn), [board, turn]);
 
   function commitMove(move: Move) {
     setBoard((current) => applyMove(current, move));
@@ -81,7 +85,7 @@ export default function App() {
 
   function resetGame() {
     setBoard(createInitialBoard()); setTurn("white"); setSelected(null); setLegalMoves([]);
-    setMoveCount(0); setCastlingRights(initialCastlingRights); setEnPassantTarget(null); setPendingPromotion(null);
+    setMoveCount(0); setMoveHistory([]); setCastlingRights(initialCastlingRights); setEnPassantTarget(null); setPendingPromotion(null);
   }
 
   return (
@@ -94,7 +98,7 @@ export default function App() {
           <p className="subtitle">A custom-built chess foundation. The board is only the beginning.</p>
           <div className="status-card"><span className={turn === "white" ? "turn-dot white" : "turn-dot black"} /><div><strong>{statusText}</strong><small>{moveCount} moves played</small></div></div>
           <button className="reset-button" onClick={resetGame}>↻ New game</button>
-          <p className="footnote">Local foundation build · No accounts or online play yet</p>
+          <div className="engine-card"><div className="engine-heading"><span>CHESSING ENGINE</span><span>DEPTH 2</span></div><strong>{evaluation.label}</strong><small>Evaluation: {evaluation.score > 0 ? "+" : ""}{(evaluation.score / 100).toFixed(2)}</small><small>{evaluation.bestMove ? "Suggested move: " + String.fromCharCode(97 + evaluation.bestMove.from.col) + (8 - evaluation.bestMove.from.row) + " → " + String.fromCharCode(97 + evaluation.bestMove.to.col) + (8 - evaluation.bestMove.to.row) : "No legal move available"}</small></div>\n          <p className="footnote">Local foundation build · No accounts or online play yet</p>
         </div>
         <div className="board-panel">
           <div className="board-heading"><span>LOCAL MATCH</span><span>CHESSING CORE</span></div>
@@ -110,7 +114,7 @@ export default function App() {
               </button>;
             }))}
           </div>
-          <div className="board-footer"><span>♙ WHITE</span><span>♟ BLACK</span></div>
+          <div className="board-footer"><span>♙ WHITE</span><span>♟ BLACK</span></div>\n          <section className="move-review"><div className="engine-heading"><span>MOVE REVIEW</span><span>{moveHistory.length} PLIES</span></div>{moveHistory.length === 0 ? <p>Play a move to receive an engine mark.</p> : <ol>{moveHistory.map((entry, index) => <li key={index}><span>{index + 1}. {String.fromCharCode(97 + entry.move.from.col)}{8 - entry.move.from.row} → {String.fromCharCode(97 + entry.move.to.col)}{8 - entry.move.to.row}</span><strong title={entry.annotation.label}>{entry.annotation.mark}</strong><small>{entry.annotation.label}</small></li>)}</ol>}</section>
           {pendingPromotion && <div className="promotion-panel"><strong>Choose promotion</strong><div>{promotionChoices.map((choice) => <button key={choice} onClick={() => commitMove({ ...pendingPromotion, promotion: choice })} aria-label={`Promote to ${choice}`}>{symbols[turn][choice]}</button>)}</div></div>}
         </div>
       </section>
