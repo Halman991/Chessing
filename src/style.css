@@ -41,3 +41,10 @@ h1 em { font-family: "Playfair Display", serif; color: #b7d58b; font-weight: 600
 .board-footer { padding: 13px 2px 0; }
 .site-footer { display: flex; justify-content: space-between; border-top: 1px solid #ffffff13; padding: 20px 0; font-size: 9px; }
 @media (max-width: 760px) { .app-shell { width: min(100% - 32px, 520px); } .layout { grid-template-columns: 1fr; gap: 32px; padding: 42px 0; } h1 { font-size: clamp(42px, 12vw, 60px); } .subtitle { margin: 16px 0 22px; } .status-card { display: inline-flex; } .reset-button { margin-left: 10px; } .footnote { margin-top: 14px; } .board-panel { justify-self: center; } .piece { font-size: clamp(25px, 8vw, 48px); } .version { font-size: 8px; } }
+
+.promotion-panel { margin-top: 16px; padding: 14px; border: 1px solid #b7d58b55; border-radius: 8px; background: #ffffff0a; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.promotion-panel strong { color: #cce5a4; font-size: 12px; }
+.promotion-panel div { display: flex; gap: 7px; }
+.promotion-panel button { width: 42px; height: 42px; border: 1px solid #ffffff22; border-radius: 6px; background: #b7d58b18; color: #f3f0e9; font-size: 29px; cursor: pointer; }
+.promotion-panel button:hover { background: #b7d58b40; }
+@media (max-width: 420px) { .promotion-panel { align-items: flex-start; flex-direction: column; } }
