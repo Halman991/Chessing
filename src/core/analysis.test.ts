@@ -12,11 +12,11 @@ describe("Chessing position evaluator", () => {
     expect(Math.abs(result.score)).toBeLessThan(100);
   });
 
-  it("produces a move annotation with an explanation", () => {
+  it("assigns one of Chessing's custom move marks", () => {
     const board = createInitialBoard();
     const move = getLegalMoves(board, { row: 6, col: 4 })[0];
     const annotation = annotateMove(board, move, "white");
-    expect(["!!", "!", "!?", "=", "?!", "?", "??"]).toContain(annotation.mark);
+    expect(["Godly", "Sacrifice", "Setup", "Unholy Blunder", "Why?", "Hanger"]).toContain(annotation.mark);
     expect(annotation.label.length).toBeGreaterThan(0);
     expect(annotation.centipawnLoss).toBeGreaterThanOrEqual(0);
   });
