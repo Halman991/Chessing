@@ -1,6 +1,6 @@
 import { applyMove } from "./moves";
 import { getAllLegalMoves, getPositionStatus, initialCastlingRights } from "./rules";
-import type { Board, Color, Move, Position } from "./types";
+import type { Board, Color, Move } from "./types";
 
 const values = { pawn: 100, knight: 320, bishop: 335, rook: 500, queen: 900, king: 20000 } as const;
 
@@ -92,16 +92,16 @@ export function annotateMove(before: Board, played: Move, mover: Color): MoveAnn
   const loss = Math.max(0, Math.round(bestForMover - actualForMover));
   let mark: MoveAnnotation["mark"] = "=";
   let label = "Best or near-best";
-  if (loss <= 10) { mark = "!!"; label = "Exceptional"; }
-  else if (loss <= 30) { mark = "!"; label = "Good move"; }
-  else if (loss <= 65) { mark = "!?"; label = "Interesting"; }
+  if (loss <= 10) { mark = "!"; label = "Excellent"; }
+  else if (loss <= 30) { mark = "!?"; label = "Interesting"; }
+  else if (loss <= 65) { mark = "="; label = "Playable"; }
   else if (loss <= 120) { mark = "?!"; label = "Dubious"; }
   else if (loss <= 250) { mark = "?"; label = "Mistake"; }
   else { mark = "??"; label = "Blunder"; }
   if (best.bestMove && best.bestMove.from.row === played.from.row && best.bestMove.from.col === played.from.col &&
       best.bestMove.to.row === played.to.row && best.bestMove.to.col === played.to.col) {
-    mark = loss <= 10 ? "!!" : "!";
-    label = "Engine's top move";
+    mark = best.score > 99000 || best.score < -99000 ? "!!" : "!";
+    label = best.score > 99000 || best.score < -99000 ? "Forced winning move" : "Engine's top move";
   }
   return { mark, label, centipawnLoss: loss, beforeScore: best.score, afterScore };
 }
