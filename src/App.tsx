@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import OnlinePanel, { type GameFound, type GameState } from "./OnlinePanel";
 import { applyMove } from "./core/moves";
-import { analysePosition, annotateMove, type MoveAnnotation } from "./core/analysis";
-import { getLegalMoves, getPositionStatus, initialCastlingRights } from "./core/rules";
+import { analysePosition, annotateMove, evaluatePosition, type MoveAnnotation } from "./core/analysis";
+import { getAllLegalMoves, getLegalMoves, getPositionStatus, initialCastlingRights } from "./core/rules";
 import { createInitialBoard, oppositeColor } from "./core/board";
 import { samePosition } from "./core/position";
 import type { Board, CastlingRights, Color, Move, Position } from "./core/types";
@@ -62,6 +62,11 @@ export default function App() {
   const [onlineHistory, setOnlineHistory] = useState<string[]>([]);
   const [onlineMove, setOnlineMove] = useState<{gameId:string;from:string;to:string;promotion?:string;nonce:number}|null>(null);
   const [moveNonce, setMoveNonce] = useState(0);
+  const [botEnabled, setBotEnabled] = useState(false);
+  const [botDifficulty, setBotDifficulty] = useState<"Easy"|"Medium"|"Hard">("Medium");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [boardTheme, setBoardTheme] = useState<"green"|"blue"|"wood">("green");
+  const [showCoordinates, setShowCoordinates] = useState(true);
   const onlineColor: Color | null = onlineGame ? (onlineGame.color === "w" ? "white" : "black") : null;
   const handleGameFound = useCallback((game: GameFound) => { setOnlineGame(game); setOnlineStatus("Playing "+game.opponent.username); setOnlineHistory([]); setBoard(createInitialBoard()); setTurn("white"); setMoveHistory([]); setCastlingRights(initialCastlingRights); setEnPassantTarget(null); setSelected(null); setLegalMoves([]); }, []);
   const handleGameState = useCallback((state: GameState) => { const next = boardFromFen(state.fen); setBoard(next.board); setOnlineHistory(state.history || []); setTurn(next.turn); setCastlingRights(next.rights); setEnPassantTarget(next.ep); setSelected(null); setLegalMoves([]); setOnlineStatus(state.status === "checkmate" ? "Checkmate" : state.status === "draw" ? "Draw" : state.status === "check" ? "Check" : "Live game"); }, []);
@@ -73,6 +78,24 @@ export default function App() {
   const evaluation = useMemo(() => analysePosition(board, turn), [board, turn]);
   const lastMove = moveHistory[moveHistory.length - 1]?.move;
   const displayBoard = onlineGame && onlineColor === "black" ? [...board].reverse().map((row) => [...row].reverse()) : board;
+
+  useEffect(() => {
+    if (!botEnabled || onlineGame || turn !== "black" || positionStatus === "checkmate" || positionStatus === "stalemate") return;
+    const timer = window.setTimeout(() => {
+      const moves = getAllLegalMoves(board, "black", castlingRights, enPassantTarget);
+      if (!moves.length) return;
+      const ranked = moves.map((move) => ({ move, score: evaluatePosition(applyMove(board, move)) })).sort((a,b) => a.score-b.score);
+      const pool = botDifficulty === "Easy" ? ranked.slice(0, Math.min(8, ranked.length)) : botDifficulty === "Medium" ? ranked.slice(0, Math.min(3, ranked.length)) : ranked.slice(0,1);
+      const chosen = pool[Math.floor(Math.random() * pool.length)].move;
+      const annotation = annotateMove(board, chosen, "black");
+      setMoveHistory((history) => [...history, { move: chosen, annotation }]);
+      setBoard((current) => applyMove(current, chosen));
+      setCastlingRights((current) => updateRights(current, chosen));
+      setEnPassantTarget(chosen.piece.type === "pawn" && Math.abs(chosen.to.row-chosen.from.row) === 2 ? { row:(chosen.to.row+chosen.from.row)/2, col:chosen.from.col } : null);
+      setTurn("white");
+    }, botDifficulty === "Hard" ? 350 : 650);
+    return () => window.clearTimeout(timer);
+  }, [botEnabled, onlineGame, turn, board, castlingRights, enPassantTarget, positionStatus, botDifficulty]);
 
   function commitMove(move: Move) {
     const completedMove = move.piece.type === "pawn" && (move.to.row === 0 || move.to.row === 7) && !move.promotion
@@ -96,7 +119,7 @@ export default function App() {
   }
 
   function chooseSquare(position: Position) {
-    if (pendingPromotion || positionStatus === "checkmate" || positionStatus === "stalemate" || (onlineGame && turn !== onlineColor)) return;
+    if (pendingPromotion || positionStatus === "checkmate" || positionStatus === "stalemate" || (onlineGame && turn !== onlineColor) || (botEnabled && turn === "black")) return;
     const piece = board[position.row][position.col];
     if (selected && destinations.has(position.row * 8 + position.col)) {
       const move = legalMoves.find((candidate) => samePosition(candidate.to, position));
@@ -126,6 +149,9 @@ export default function App() {
     setPendingPromotion(null);
   }
 
+  function startBotGame() { resetGame(); setBotEnabled(true); setOnlineGame(null); setOnlineStatus(""); }
+  function startLocalGame() { resetGame(); setBotEnabled(false); }
+
   return (
     <main className="chessing-app">
       <header className="main-nav">
@@ -133,7 +159,7 @@ export default function App() {
         <nav className="main-links" aria-label="Main navigation">
           <a className="active" href="#play">Play</a><a href="#puzzles">Puzzles</a><a href="#learn">Learn</a><a href="#watch">Watch</a>
         </nav>
-        <div className="nav-actions"><span className="online-pill"><i /> {onlineGame ? "Live multiplayer" : "Chessing online"}</span><button className="nav-new-game" onClick={resetGame}>＋ New game</button></div>
+        <div className="nav-actions"><span className="online-pill"><i /> {onlineGame ? "Live multiplayer" : "Chessing online"}</span><button className="nav-new-game" onClick={startLocalGame}>＋ New game</button><button className="nav-settings" onClick={() => setSettingsOpen(v => !v)} aria-expanded={settingsOpen}>⚙ Settings</button></div>
       </header>
 
       <div className="workspace">
@@ -149,8 +175,8 @@ export default function App() {
           <div className="game-column">
             <div className="player-strip opponent-strip">
               <div className="player-avatar dark-avatar">♚</div>
-              <div className="player-details"><strong>{onlineGame ? onlineGame.opponent.username : "Chessing Engine"}</strong><small>{onlineGame ? "Online opponent" : "Computer · Local"}</small></div>
-              <span className="player-rating">{onlineGame ? (onlineColor === "white" ? "BLACK" : "WHITE") : "DEPTH 2"}</span>
+              <div className="player-details"><strong>{onlineGame ? onlineGame.opponent.username : botEnabled ? "Chessing Bot" : "Local game"}</strong><small>{onlineGame ? "Online opponent" : botEnabled ? `Bot · ${botDifficulty}` : "Two players · Local"}</small></div>
+              <span className="player-rating">{onlineGame ? (onlineColor === "white" ? "BLACK" : "WHITE") : botEnabled ? botDifficulty.toUpperCase() : "LOCAL"}</span>
             </div>
 
             <div className="board-wrap">
@@ -158,17 +184,17 @@ export default function App() {
                 <div className="eval-black" style={{ height: evaluation.score >= 0 ? "50%" : `${Math.min(95, 50 + Math.abs(evaluation.score) / 30)}%` }} />
               </div>
               <div className="board-coordinates">
-                <div className="chessboard" role="grid" aria-label="Chess board">
+                <div className={`chessboard board-theme-${boardTheme}`} role="grid" aria-label="Chess board">
                   {displayBoard.map((row, rowIndex) => row.map((piece, colIndex) => {
                     const position = onlineGame && onlineColor === "black" ? { row: 7-rowIndex, col: 7-colIndex } : { row: rowIndex, col: colIndex };
                     const isSelected = selected !== null && samePosition(selected, position);
-                    const isTarget = destinations.has(rowIndex * 8 + colIndex);
+                    const isTarget = destinations.has(position.row * 8 + position.col);
                     const isLastMove = !!lastMove && (samePosition(lastMove.from, position) || samePosition(lastMove.to, position));
                     const isLight = (rowIndex + colIndex) % 2 === 0;
                     return <button className={`square ${isLight ? "light" : "dark"} ${isSelected ? "selected" : ""} ${isTarget ? "target" : ""} ${isLastMove ? "last-move" : ""}`} key={`${rowIndex}-${colIndex}`} onClick={() => chooseSquare(position)} role="gridcell" aria-label={`${squareName(position)}${piece ? ` ${piece.color} ${piece.type}` : ""}`}>
-                      {colIndex === 0 && <span className="coordinate rank">{8 - rowIndex}</span>}
-                      {rowIndex === 7 && <span className="coordinate file">{String.fromCharCode(97 + colIndex)}</span>}
-                      {piece && <img className="piece-image" src={`https://images.chesscomfiles.com/chess-themes/pieces/neo/150/${symbols[piece.color][piece.type]}.png`} alt={`${piece.color} ${piece.type}`} draggable={false} />}
+                      {showCoordinates && colIndex === 0 && <span className="coordinate rank">{8 - rowIndex}</span>}
+                      {showCoordinates && rowIndex === 7 && <span className="coordinate file">{String.fromCharCode(97 + colIndex)}</span>}
+                      {piece && <img className="piece-image" src={`/pieces/${piece.color === "white" ? "w" : "b"}${({king:"K",queen:"Q",rook:"R",bishop:"B",knight:"N",pawn:"P"} as const)[piece.type]}.svg`} alt={`${piece.color} ${piece.type}`} draggable={false} />}
                       {isTarget && !piece && <span className="move-dot" />}{isTarget && piece && <span className="capture-ring" />}
                     </button>;
                   }))}
@@ -181,7 +207,7 @@ export default function App() {
               <div className="player-details"><strong>{onlineGame ? "You · "+(onlineColor === "white" ? "White" : "Black") : "You"}</strong><small>{turn === onlineColor || !onlineGame ? "Your turn" : "Opponent’s turn"}</small></div>
               <span className="turn-indicator">{turn === "white" ? "WHITE TO MOVE" : "BLACK TO MOVE"}</span>
             </div>
-            <div className="board-actions"><button onClick={resetGame}>↻ New game</button><span>Click a piece, then a destination square.</span></div>
+            <div className="board-actions"><button onClick={startLocalGame}>↻ Local game</button><button onClick={startBotGame}>♟ Play bot</button><span>{botEnabled && turn === "black" ? "Bot is thinking…" : "Click a piece, then a destination square."}</span></div>
           </div>
 
           <aside className="game-sidebar">
@@ -197,6 +223,7 @@ export default function App() {
               {onlineGame ? (onlineHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Waiting for the first move</strong><small>Moves from both players will appear here.</small></div> : <div className="move-table">{onlineHistory.map((san,index)=><div className="move-row" key={index}><span className="move-number">{Math.floor(index/2)+1}{index%2===0?".":"..."}</span><strong>{san}</strong></div>)}</div>) : moveHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Your game starts here</strong><small>Make a move to see the move list and engine review.</small></div> : <div className="move-table">{moveHistory.map((entry, index) => <div className={`move-row ${index === moveHistory.length - 1 ? "latest" : ""}`} key={index}><span className="move-number">{Math.floor(index / 2) + 1}{index % 2 === 0 ? "." : "..."}</span><strong>{entry.move.piece.type[0].toUpperCase()}{squareName(entry.move.from)}–{squareName(entry.move.to)}{entry.move.promotion ? "=" + entry.move.promotion[0].toUpperCase() : ""}</strong><span className="standard-mark">{entry.annotation.standardMark}</span>{entry.annotation.mark && <span className="custom-mark">{entry.annotation.mark}</span>}<small>{entry.annotation.label}</small></div>)}</div>}
             </section>
             {!onlineGame && <div className="review-key"><strong>MOVE MARKS</strong><div><span>!!</span> Brilliant <span>!</span> Excellent <span>?</span> Mistake <span>??</span> Blunder</div><small>Chessing custom labels appear beside standard notation when relevant.</small></div>}
+            {settingsOpen && <section className="settings-panel"><div className="settings-heading"><strong>Game settings</strong><button onClick={() => setSettingsOpen(false)}>✕</button></div><label className="settings-option"><span>Opponent</span><select value={botEnabled ? "bot" : "local"} onChange={e => e.target.value === "bot" ? startBotGame() : startLocalGame()}><option value="local">Local two-player</option><option value="bot">Chessing bot</option></select></label><label className="settings-option"><span>Bot difficulty</span><select value={botDifficulty} onChange={e => setBotDifficulty(e.target.value as "Easy"|"Medium"|"Hard")}><option>Easy</option><option>Medium</option><option>Hard</option></select></label><label className="settings-option"><span>Board theme</span><select value={boardTheme} onChange={e => setBoardTheme(e.target.value as "green"|"blue"|"wood")}><option value="green">Green</option><option value="blue">Blue</option><option value="wood">Wood</option></select></label><label className="settings-check"><input type="checkbox" checked={showCoordinates} onChange={e => setShowCoordinates(e.target.checked)} /> Show board coordinates</label><small>Hard uses the current lightweight Chessing evaluator, not Stockfish.</small></section>}
             <OnlinePanel onGameFound={handleGameFound} onGameState={handleGameState} onGameEnded={handleGameEnded} moveToSend={onlineMove} />
             {pendingPromotion && <div className="promotion-panel"><strong>Choose promotion</strong><div>{promotionChoices.map((choice) => <button key={choice} onClick={() => commitMove({ ...pendingPromotion, promotion: choice })} aria-label={`Promote to ${choice}`}>{symbols[turn][choice]}</button>)}</div></div>}
           </aside>
