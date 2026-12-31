@@ -17,7 +17,7 @@ describe("Chessing position evaluator", () => {
     const move = getLegalMoves(board, { row: 6, col: 4 })[0];
     const annotation = annotateMove(board, move, "white");
     expect(["Godly", "Sacrifice", "Setup", "Unholy Blunder", "Why?", "Hanger", null]).toContain(annotation.mark);
-    expect(annotation.standardMark).toMatch(/^(!!|!|!?|=|?!|?|??)$/);\n    expect(annotation.label.length).toBeGreaterThan(0);
+    expect(["!!", "!", "!?", "=", "?!", "?", "??"]).toContain(annotation.standardMark);\n    expect(annotation.label.length).toBeGreaterThan(0);
     expect(annotation.centipawnLoss).toBeGreaterThanOrEqual(0);
   });
 });
