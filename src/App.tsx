@@ -68,9 +68,9 @@ export default function App() {
   const [boardTheme, setBoardTheme] = useState<"green"|"blue"|"wood">("green");
   const [showCoordinates, setShowCoordinates] = useState(true);
   const onlineColor: Color | null = onlineGame ? (onlineGame.color === "w" ? "white" : "black") : null;
-  const handleGameFound = useCallback((game: GameFound) => { setOnlineGame(game); setOnlineStatus("Playing "+game.opponent.username); setOnlineHistory([]); setBoard(createInitialBoard()); setTurn("white"); setMoveHistory([]); setCastlingRights(initialCastlingRights); setEnPassantTarget(null); setSelected(null); setLegalMoves([]); }, []);
+  const handleGameFound = useCallback((game: GameFound) => { setBotEnabled(false); setOnlineGame(game); setOnlineStatus("Playing "+game.opponent.username); setOnlineHistory([]); setBoard(createInitialBoard()); setTurn("white"); setMoveHistory([]); setCastlingRights(initialCastlingRights); setEnPassantTarget(null); setSelected(null); setLegalMoves([]); }, []);
   const handleGameState = useCallback((state: GameState) => { const next = boardFromFen(state.fen); setBoard(next.board); setOnlineHistory(state.history || []); setTurn(next.turn); setCastlingRights(next.rights); setEnPassantTarget(next.ep); setSelected(null); setLegalMoves([]); setOnlineStatus(state.status === "checkmate" ? "Checkmate" : state.status === "draw" ? "Draw" : state.status === "check" ? "Check" : "Live game"); }, []);
-  const handleGameEnded = useCallback(() => { setOnlineGame(null); setOnlineStatus("Online game ended."); setSelected(null); setLegalMoves([]); }, []);
+  const handleGameEnded = useCallback(() => { setBotEnabled(false); setOnlineGame(null); setOnlineStatus("Online game ended."); setSelected(null); setLegalMoves([]); }, []);
 
   const destinations = useMemo(() => new Set(legalMoves.map((move) => move.to.row * 8 + move.to.col)), [legalMoves]);
   const positionStatus = getPositionStatus(board, turn, castlingRights, enPassantTarget);
@@ -150,7 +150,7 @@ export default function App() {
   }
 
   function startBotGame() { resetGame(); setBotEnabled(true); setOnlineGame(null); setOnlineStatus(""); }
-  function startLocalGame() { resetGame(); setBotEnabled(false); }
+  function startLocalGame() { resetGame(); setBotEnabled(false); setOnlineGame(null); }
 
   return (
     <main className="chessing-app">
