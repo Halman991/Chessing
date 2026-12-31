@@ -72,6 +72,7 @@ export default function App() {
   const statusText = positionStatus === "checkmate" ? "Checkmate" : positionStatus === "stalemate" ? "Draw by stalemate" : positionStatus === "check" ? "Check" : (turn === "white" ? "White" : "Black") + " to move";
   const evaluation = useMemo(() => analysePosition(board, turn), [board, turn]);
   const lastMove = moveHistory[moveHistory.length - 1]?.move;
+  const displayBoard = onlineGame && onlineColor === "black" ? [...board].reverse().map((row) => [...row].reverse()) : board;
 
   function commitMove(move: Move) {
     const completedMove = move.piece.type === "pawn" && (move.to.row === 0 || move.to.row === 7) && !move.promotion
@@ -158,8 +159,8 @@ export default function App() {
               </div>
               <div className="board-coordinates">
                 <div className="chessboard" role="grid" aria-label="Chess board">
-                  {board.map((row, rowIndex) => row.map((piece, colIndex) => {
-                    const position = { row: rowIndex, col: colIndex };
+                  {displayBoard.map((row, rowIndex) => row.map((piece, colIndex) => {
+                    const position = onlineGame && onlineColor === "black" ? { row: 7-rowIndex, col: 7-colIndex } : { row: rowIndex, col: colIndex };
                     const isSelected = selected !== null && samePosition(selected, position);
                     const isTarget = destinations.has(rowIndex * 8 + colIndex);
                     const isLastMove = !!lastMove && (samePosition(lastMove.from, position) || samePosition(lastMove.to, position));
@@ -167,7 +168,7 @@ export default function App() {
                     return <button className={`square ${isLight ? "light" : "dark"} ${isSelected ? "selected" : ""} ${isTarget ? "target" : ""} ${isLastMove ? "last-move" : ""}`} key={`${rowIndex}-${colIndex}`} onClick={() => chooseSquare(position)} role="gridcell" aria-label={`${squareName(position)}${piece ? ` ${piece.color} ${piece.type}` : ""}`}>
                       {colIndex === 0 && <span className="coordinate rank">{8 - rowIndex}</span>}
                       {rowIndex === 7 && <span className="coordinate file">{String.fromCharCode(97 + colIndex)}</span>}
-                      {piece && <img className="piece-image" src={`https://lichess1.org/assets/piece/cburnett/${symbols[piece.color][piece.type]}.svg`} alt={`${piece.color} ${piece.type}`} draggable={false} />}
+                      {piece && <img className="piece-image" src={`https://images.chesscomfiles.com/chess-themes/pieces/neo/150/${symbols[piece.color][piece.type]}.png`} alt={`${piece.color} ${piece.type}`} draggable={false} />}
                       {isTarget && !piece && <span className="move-dot" />}{isTarget && piece && <span className="capture-ring" />}
                     </button>;
                   }))}
