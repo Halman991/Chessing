@@ -13,7 +13,8 @@ export interface PositionEvaluation {
 export type MoveMark = "Godly" | "Sacrifice" | "Setup" | "Unholy Blunder" | "Why?" | "Hanger";
 
 export interface MoveAnnotation {
-  mark: MoveMark;
+  mark: MoveMark | null;
+  standardMark: "!!" | "!" | "!?" | "=" | "?!" | "?" | "??";
   label: string;
   centipawnLoss: number;
   beforeScore: number;
@@ -98,6 +99,7 @@ export function annotateMove(before: Board, played: Move, mover: Color): MoveAnn
   const bestForMover = best.score * (mover === "white" ? 1 : -1);
   const loss = Math.max(0, Math.round(bestForMover - actualForMover));
   const isBest = best.bestMove !== null && sameMove(best.bestMove, played);
+  const standardMark = loss <= 5 && isBest && Math.abs(afterScore) > 99000 ? "!!" : loss <= 10 ? "!" : loss <= 30 ? "!?" : loss <= 65 ? "=" : loss <= 120 ? "?!" : loss <= 250 ? "?" : "??";
 
   // A hanging piece is one the opponent can legally capture immediately.
   const hanging = played.piece.type !== "king" &&
@@ -108,26 +110,26 @@ export function annotateMove(before: Board, played: Move, mover: Color): MoveAnn
 
   // A sacrifice deliberately offers material while keeping the position viable.
   if (hanging && played.piece.type !== "pawn" && loss <= 65) {
-    return { mark: "Sacrifice", label: "Material offered for compensation", centipawnLoss: loss, beforeScore: best.score, afterScore };
+    return { mark: "Sacrifice", standardMark, label: "Material offered for compensation", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
   if (hanging) {
-    return { mark: "Hanger", label: "This piece can be captured", centipawnLoss: loss, beforeScore: best.score, afterScore };
+    return { mark: "Hanger", standardMark, label: "This piece can be captured", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
 
   // A setup prepares an immediate engine-recommended tactical follow-up.
   const followUp = analysePosition(after, opponent).bestMove;
   const preparesTactic = followUp !== null && (followUp.captured !== undefined || followUp.promotion !== undefined);
   if (preparesTactic && loss <= 65 && !isBest) {
-    return { mark: "Setup", label: "Sets up a strong follow-up", centipawnLoss: loss, beforeScore: best.score, afterScore };
+    return { mark: "Setup", standardMark, label: "Sets up a strong follow-up", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
   if (loss > 250) {
-    return { mark: "Unholy Blunder", label: "A move that seriously worsens the position", centipawnLoss: loss, beforeScore: best.score, afterScore };
+    return { mark: "Unholy Blunder", standardMark, label: "A move that seriously worsens the position", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
   if (isBest && loss <= 10) {
-    return { mark: "Godly", label: "The engine's top move", centipawnLoss: loss, beforeScore: best.score, afterScore };
+    return { mark: "Godly", standardMark, label: "The engine's top move", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
   if (loss > 120) {
-    return { mark: "Why?", label: "The engine cannot find a convincing reason for this move", centipawnLoss: loss, beforeScore: best.score, afterScore };
+    return { mark: "Why?", standardMark, label: "The engine cannot find a convincing reason for this move", centipawnLoss: loss, beforeScore: best.score, afterScore };
   }
-  return { mark: "Why?", label: loss <= 10 ? "A sensible move, but not the engine's first choice" : "The engine sees a better continuation", centipawnLoss: loss, beforeScore: best.score, afterScore };
+  return { mark: null, standardMark, label: "The engine sees a better continuation", centipawnLoss: loss, beforeScore: best.score, afterScore };
 }
