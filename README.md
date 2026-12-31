@@ -13,7 +13,7 @@ Chessing is a web-first chess platform built around a custom TypeScript chess co
 - Friend request acceptance and friend lists.
 - Quick matchmaking queue.
 - WebSocket game rooms with server-authoritative legal move validation.
-- Chess.com Neo piece artwork on the board.
+- Locally served Chessing SVG piece artwork (no third-party texture requests).
 
 This is an early online milestone, not a production-ready public service. The development server currently stores data in `server/data/chessing.json`, keeps active matchmaking/game rooms in memory, and has not yet had a security review. Use a unique test password. PostgreSQL, deployment hardening, abuse controls, and robust reconnection/room recovery remain future work.
 
