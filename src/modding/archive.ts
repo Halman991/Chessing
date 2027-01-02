@@ -24,7 +24,7 @@ function safePath(path: string) {
     path.split("/").every(part => part && part !== "." && part !== "..");
 }
 
-export async function createZip(entries: Record<string, string>): Promise<Blob> {
+export async function createZip(entries: Record<string, string | Uint8Array>): Promise<Blob> {
   const names = Object.keys(entries);
   if (!names.length || names.length > MAX_FILES) throw new Error("A package must contain 1–64 files.");
   const locals: Uint8Array[] = [];
@@ -34,7 +34,8 @@ export async function createZip(entries: Record<string, string>): Promise<Blob> 
   for (const name of names) {
     if (!safePath(name)) throw new Error("Unsafe package path: " + name);
     const filename = encoder.encode(name);
-    const data = encoder.encode(entries[name]);
+    const value = entries[name];
+    const data = typeof value === "string" ? encoder.encode(value) : value;
     total += data.length;
     if (data.length > MAX_FILE_SIZE || total > MAX_TOTAL_SIZE) throw new Error("Package exceeds the Workshop size limit.");
     const crc = crc32(data);
@@ -63,7 +64,7 @@ export async function createZip(entries: Record<string, string>): Promise<Blob> 
   return new Blob([concat([...locals, centralBytes, end])], { type: "application/zip" });
 }
 
-export async function readZip(buffer: ArrayBuffer): Promise<Record<string, string>> {
+export async function readZipRaw(buffer: ArrayBuffer): Promise<Record<string, Uint8Array>> {
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
   let endOffset = -1;
@@ -74,7 +75,7 @@ export async function readZip(buffer: ArrayBuffer): Promise<Record<string, strin
   const count = view.getUint16(endOffset + 10, true);
   let cursor = view.getUint32(endOffset + 16, true);
   if (!count || count > MAX_FILES) throw new Error("Package has an invalid number of files.");
-  const result: Record<string, string> = {};
+  const result: Record<string, Uint8Array> = {};
   let total = 0;
   for (let index = 0; index < count; index++) {
     if (view.getUint32(cursor, true) !== 0x02014b50) throw new Error("Corrupt ZIP directory.");
@@ -101,7 +102,12 @@ export async function readZip(buffer: ArrayBuffer): Promise<Record<string, strin
       data = new Uint8Array(await new Response(stream).arrayBuffer());
     } else throw new Error("This ZIP compression method is not supported.");
     if (data.length !== size) throw new Error("Package entry size does not match its directory.");
-    result[name] = decoder.decode(data);
+    result[name] = data;
   }
   return result;
+}
+
+export async function readZip(buffer: ArrayBuffer): Promise<Record<string, string>> {
+  const raw = await readZipRaw(buffer);
+  return Object.fromEntries(Object.entries(raw).map(([name, data]) => [name, decoder.decode(data)]));
 }
