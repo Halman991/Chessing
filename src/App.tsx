@@ -267,12 +267,7 @@ export default function App() {
             <article className="feature-card lesson-card"><span className="eyebrow">LESSON 01</span><h2>Opening principles</h2><p>A good opening gives your pieces useful squares and your king a safe home.</p><ol><li>Control the centre with pawns and pieces.</li><li>Develop knights and bishops efficiently.</li><li>Castle and connect your rooks.</li><li>Avoid moving the same piece repeatedly without a reason.</li></ol><button className="feature-button" onClick={() => setActivePage("play")}>Try these ideas</button></article>
             <article className="feature-card lesson-card"><span className="eyebrow">OPENING SPOTLIGHT</span><h2>The Italian Game</h2><p>1. e4 e5 2. Nf3 Nc6 3. Bc4. White develops quickly and eyes the f7-square, while both sides contest the centre.</p><div className="opening-line"><span>1. e4</span><span>e5</span><span>2. Nf3</span><span>Nc6</span><span>3. Bc4</span></div><button className="feature-button secondary" onClick={() => setActivePage("play")}>Explore on the board</button></article>
           </div>}
-          {activePage === "watch" && <div className="feature-grid">
-            <article className="feature-card feature-primary"><div className="feature-art">▶</div><span className="eyebrow">GAME STUDY</span><h2>Replay and analyse</h2><p>Follow a game move by move and pause to predict what should happen next.</p><button className="feature-button" onClick={() => setActivePage("play")}>Open analysis board</button></article>
-            <article className="feature-card"><span className="feature-icon">♜</span><span className="eyebrow">CHESS IDEAS</span><h2>Attacks and defence</h2><p>Study how players create threats, find resources and coordinate their pieces.</p><button className="feature-button secondary" onClick={() => setActivePage("learn")}>Browse lessons</button></article>
-            <article className="feature-card"><span className="feature-icon">◎</span><span className="eyebrow">COMMUNITY</span><h2>Live chess</h2><p>Sign in to Chessing Online to find opponents and play real-time games.</p><button className="feature-button secondary" onClick={() => setActivePage("play")}>Find a game</button></article>
-          </div>}
-        </section>}
+      </section>}
       </div>
     </main>
   );
