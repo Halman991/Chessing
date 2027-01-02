@@ -4,7 +4,7 @@ Chessing is a web-first chess platform built around a custom TypeScript chess co
 
 ## Current release target
 
-**0.2.0 · Online foundations**
+**0.3.0 · Workshop**
 
 ### Implemented in 0.2.0
 - Account registration and sign-in with scrypt password hashing.
@@ -17,13 +17,26 @@ Chessing is a web-first chess platform built around a custom TypeScript chess co
 
 This is an early online milestone, not a production-ready public service. The development server currently stores data in `server/data/chessing.json`, keeps active matchmaking/game rooms in memory, and has not yet had a security review. Use a unique test password. PostgreSQL, deployment hardening, abuse controls, and robust reconnection/room recovery remain future work.
 
+## 0.3.0 Workshop
+
+- Import and install `.cm` ZIP packages and `.cmp` modpacks in the browser.
+- Create `.cm` packages containing a root `meta.json` and DawgScript `.ds` entry file.
+- Export installed mods as portable `.cmp` modpacks containing real `mods/*.cm` ZIP files and `settings/settings.json`.
+- Validate manifests, API version, entry files, archive paths and package size limits.
+- Keep installed packages in browser IndexedDB.
+- Define a capability-limited extension API with read-only game events and explicit permissions.
+
+**Runtime limitation:** 0.3.0 provides the package pipeline, local mod manager, creator and API contract. It does not execute `.ds` scripts yet. The DawgScript compiler/VM must be integrated before gameplay mods or extensions can run. Imported scripts are treated as data and are never evaluated as JavaScript.
+
 ## Architecture
 - **Client:** React + TypeScript + Vite
 - **Chess rules:** custom TypeScript core for local play
 - **Online server:** Node.js + TypeScript, REST API, WebSockets
 - **Live move validation:** `chess.js` on the server
 - **Early persistence:** JSON file; PostgreSQL is planned for a later infrastructure pass
-- **Future modding:** DawgScript gameplay mods (`.cm`) and extensions, with separate APIs and permissions
+- **Mod packages:** `.cm` ZIP archives and `.cmp` ZIP modpacks
+- **Mod storage:** browser IndexedDB (local to the current browser)
+- **Extension contract:** capability-limited TypeScript API; DawgScript runtime integration remains pending
 
 ## Run locally
 
