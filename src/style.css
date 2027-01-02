@@ -283,3 +283,62 @@ body { background: radial-gradient(ellipse at 48% -15%,#263c37 0%,#17262c 38%,#1
   .content-page { padding-inline:10px; }
 }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; } }
+
+
+/* Chess.com-inspired game desk: familiar green board, compact controls and clear move panel. */
+:root {
+  --ch-board-light:#eeeed2;
+  --ch-board-dark:#769656;
+  --ch-green:#81b64c;
+}
+body { background:#171512; }
+.main-nav { background:#262421; border-bottom-color:#393630; box-shadow:0 2px 8px #0005; }
+.brand { letter-spacing:-1.8px; }
+.main-links button { min-width:76px; color:#c8c4ba; }
+.main-links button.active { color:#fff; border-bottom-color:#81b64c; }
+.nav-new-game { background:#81b64c; color:#172313; box-shadow:0 2px 0 #527b2e; }
+.nav-settings { color:#eee; border:1px solid #49453e; border-radius:7px; background:#39362f; padding:10px 13px; cursor:pointer; }
+.workspace { background:#211f1b; }
+.side-rail { background:#262421; border-right-color:#393630; }
+.rail-item { color:#bdb8ae; }
+.rail-item.selected { background:#3a4930; box-shadow:inset 3px 0 #81b64c; }
+.play-area { grid-template-columns:minmax(0,min(760px,1fr)) minmax(310px,360px); gap:clamp(20px,2.4vw,36px); }
+.player-strip { background:#302e29; border-color:#464139; }
+.board-wrap { gap:8px; }
+.chessboard { border:0; border-radius:2px; box-shadow:0 8px 26px #0008; }
+.square.light { background:var(--ch-board-light); }
+.square.dark { background:var(--ch-board-dark); }
+.square.selected { background:#f6f669; }
+.square.last-move.light { background:#f6f669; }
+.square.last-move.dark { background:#baca44; }
+.square.target::after { background:transparent; }
+.piece-image { width:96%; height:96%; filter:drop-shadow(0 1px 1px #0005); }
+.game-sidebar { background:#302e29; border:0; border-radius:4px; box-shadow:0 5px 20px #0004; }
+.game-tabs { background:#262421; border-bottom-color:#454139; }
+.game-tabs button.tab-active { background:#39372f; border-bottom-color:#81b64c; }
+.game-status { border-bottom-color:#48443c; }
+.evaluation-card { border-bottom-color:#48443c; }
+.move-list > .panel-title { border-bottom-color:#48443c; }
+.move-row { grid-template-columns:34px minmax(110px,1fr) 28px auto; font-variant-numeric:tabular-nums; }
+.move-row > strong { font-family:"Segoe UI Symbol","Noto Sans Symbols 2",serif; font-size:14px; letter-spacing:.01em; }
+.move-row:nth-child(even) { background:#39362f; }
+.move-row.latest { background:#3b4b32; box-shadow:inset 3px 0 #81b64c; }
+.board-actions button { background:#39362f; border-color:#514b40; }
+.board-actions button:nth-child(2) { background:#81b64c; border-color:#81b64c; }
+.content-page { color:#f1eee7; }
+.page-heading { background:#302e29; border-color:#49443b; border-radius:5px; box-shadow:none; }
+.feature-card { background:#302e29; border-color:#49443b; border-radius:5px; box-shadow:none; }
+.feature-card:hover { transform:translateY(-2px); border-color:#718d50; box-shadow:0 8px 20px #0004; }
+.feature-button { background:#81b64c; color:#172313; }
+.feature-button.secondary { color:#e8e4dc; background:#454139; border:1px solid #5b554a; }
+.opening-line span { background:#3b4b32; }
+.promotion-panel { position:relative; margin:12px; padding:13px; border:1px solid #657c4b; border-radius:5px; background:#343f2c; box-shadow:0 8px 24px #0005; }
+.promotion-panel button { width:48px; height:48px; font-size:34px; background:#e9e7dc; color:#20201c; border:2px solid #b5b0a1; border-radius:4px; }
+.promotion-panel button:hover { background:#fff; transform:translateY(-2px); }
+.settings-panel { background:#343f2c; border-color:#718d50; }
+@media (max-width:780px) {
+  .main-nav { background:#262421; }
+  .side-rail { background:#262421; }
+  .play-area { grid-template-columns:minmax(0,1fr); }
+  .game-sidebar { width:100%; }
+}
