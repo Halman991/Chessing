@@ -65,6 +65,7 @@ export default function App() {
   const [botEnabled, setBotEnabled] = useState(false);
   const [botDifficulty, setBotDifficulty] = useState<"Easy"|"Medium"|"Hard">("Medium");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [activePage, setActivePage] = useState<"play" | "puzzles" | "learn" | "watch">("play");
   const [boardTheme, setBoardTheme] = useState<"green"|"blue"|"wood">("green");
   const [showCoordinates, setShowCoordinates] = useState(true);
   const onlineColor: Color | null = onlineGame ? (onlineGame.color === "w" ? "white" : "black") : null;
@@ -156,22 +157,20 @@ export default function App() {
     <main className="chessing-app">
       <header className="main-nav">
         <a className="brand" href="/">chessing<span>.</span></a>
-        <nav className="main-links" aria-label="Main navigation">
-          <a className="active" href="#play">Play</a><a href="#puzzles">Puzzles</a><a href="#learn">Learn</a><a href="#watch">Watch</a>
-        </nav>
+        <nav className="main-links" aria-label="Main navigation">{(["play", "puzzles", "learn", "watch"] as const).map(page => <button key={page} className={activePage === page ? "active" : ""} onClick={() => setActivePage(page)}>{page[0].toUpperCase() + page.slice(1)}</button>)}</nav>
         <div className="nav-actions"><span className="online-pill"><i /> {onlineGame ? "Live multiplayer" : "Chessing online"}</span><button className="nav-new-game" onClick={startLocalGame}>＋ New game</button><button className="nav-settings" onClick={() => setSettingsOpen(v => !v)} aria-expanded={settingsOpen}>⚙ Settings</button></div>
       </header>
 
       <div className="workspace">
         <aside className="side-rail" aria-label="Game navigation">
-          <a className="rail-item selected" href="#play"><span>♟</span><small>Play</small></a>
-          <a className="rail-item" href="#puzzles"><span>♞</span><small>Puzzles</small></a>
-          <a className="rail-item" href="#learn"><span>▤</span><small>Learn</small></a>
-          <a className="rail-item" href="#watch"><span>◉</span><small>Watch</small></a>
+          <button className={`rail-item ${activePage === "play" ? "selected" : ""}`} onClick={() => setActivePage("play")}><span>♟</span><small>Play</small></button>
+          <button className={`rail-item ${activePage === "puzzles" ? "selected" : ""}`} onClick={() => setActivePage("puzzles")}><span>♞</span><small>Puzzles</small></button>
+          <button className={`rail-item ${activePage === "learn" ? "selected" : ""}`} onClick={() => setActivePage("learn")}><span>▤</span><small>Learn</small></button>
+          <button className={`rail-item ${activePage === "watch" ? "selected" : ""}`} onClick={() => setActivePage("watch")}><span>◉</span><small>Watch</small></button>
           <div className="rail-bottom"><span className="avatar">C</span></div>
         </aside>
 
-        <section className="play-area" id="play">
+        {activePage === "play" ? <section className="play-area" id="play">
           <div className="game-column">
             <div className="player-strip opponent-strip">
               <div className="player-avatar dark-avatar">♚</div>
@@ -227,7 +226,28 @@ export default function App() {
             <OnlinePanel onGameFound={handleGameFound} onGameState={handleGameState} onGameEnded={handleGameEnded} moveToSend={onlineMove} />
             {pendingPromotion && <div className="promotion-panel"><strong>Choose promotion</strong><div>{promotionChoices.map((choice) => <button key={choice} onClick={() => commitMove({ ...pendingPromotion, promotion: choice })} aria-label={`Promote to ${choice}`}>{symbols[turn][choice]}</button>)}</div></div>}
           </aside>
-        </section>
+        </section> : <section className="content-page">
+          <div className="page-heading">
+            <div><span className="eyebrow">CHESSING / {activePage.toUpperCase()}</span>
+              <h1>{activePage === "puzzles" ? "Train your tactical vision" : activePage === "learn" ? "Build your chess knowledge" : "Watch, study, improve"}</h1>
+              <p>{activePage === "puzzles" ? "Spot the pattern. Calculate the line. Find the strongest move." : activePage === "learn" ? "Clear lessons and practical ideas to help you understand the game." : "Explore chess ideas, famous games and annotated positions."}</p>
+            </div><button className="nav-new-game" onClick={() => setActivePage("play")}>Play chess</button>
+          </div>
+          {activePage === "puzzles" && <div className="feature-grid">
+            <article className="feature-card feature-primary"><div className="feature-art">♞</div><span className="eyebrow">DAILY TRAINING</span><h2>Puzzle of the day</h2><p>Find the best move in a tactical position. Check forcing moves first: checks, captures and threats.</p><button className="feature-button" onClick={() => { startBotGame(); setActivePage("play"); }}>Practice against the bot</button></article>
+            <article className="feature-card"><span className="feature-icon">⚡</span><span className="eyebrow">TACTICAL HABITS</span><h2>Quick tactics</h2><p>Train your eye to recognise forks, pins, skewers and discovered attacks.</p><button className="feature-button secondary" onClick={() => setActivePage("play")}>Open a board</button></article>
+            <article className="feature-card"><span className="feature-icon">◷</span><span className="eyebrow">YOUR PROGRESS</span><h2>Review your games</h2><p>Use the Chessing move review to revisit decisions and understand turning points.</p><button className="feature-button secondary" onClick={() => setActivePage("play")}>Review moves</button></article>
+          </div>}
+          {activePage === "learn" && <div className="lesson-layout">
+            <article className="feature-card lesson-card"><span className="eyebrow">LESSON 01</span><h2>Opening principles</h2><p>A good opening gives your pieces useful squares and your king a safe home.</p><ol><li>Control the centre with pawns and pieces.</li><li>Develop knights and bishops efficiently.</li><li>Castle and connect your rooks.</li><li>Avoid moving the same piece repeatedly without a reason.</li></ol><button className="feature-button" onClick={() => setActivePage("play")}>Try these ideas</button></article>
+            <article className="feature-card lesson-card"><span className="eyebrow">OPENING SPOTLIGHT</span><h2>The Italian Game</h2><p>1. e4 e5 2. Nf3 Nc6 3. Bc4. White develops quickly and eyes the f7-square, while both sides contest the centre.</p><div className="opening-line"><span>1. e4</span><span>e5</span><span>2. Nf3</span><span>Nc6</span><span>3. Bc4</span></div><button className="feature-button secondary" onClick={() => setActivePage("play")}>Explore on the board</button></article>
+          </div>}
+          {activePage === "watch" && <div className="feature-grid">
+            <article className="feature-card feature-primary"><div className="feature-art">▶</div><span className="eyebrow">GAME STUDY</span><h2>Replay and analyse</h2><p>Follow a game move by move and pause to predict what should happen next.</p><button className="feature-button" onClick={() => setActivePage("play")}>Open analysis board</button></article>
+            <article className="feature-card"><span className="feature-icon">♜</span><span className="eyebrow">CHESS IDEAS</span><h2>Attacks and defence</h2><p>Study how players create threats, find resources and coordinate their pieces.</p><button className="feature-button secondary" onClick={() => setActivePage("learn")}>Browse lessons</button></article>
+            <article className="feature-card"><span className="feature-icon">◎</span><span className="eyebrow">COMMUNITY</span><h2>Live chess</h2><p>Sign in to Chessing Online to find opponents and play real-time games.</p><button className="feature-button secondary" onClick={() => setActivePage("play")}>Find a game</button></article>
+          </div>}
+        </section>}
       </div>
     </main>
   );
