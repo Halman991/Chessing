@@ -594,3 +594,70 @@ body { min-width:320px; }
 .promotion-panel button { width:100%; height:64px; display:grid; place-items:center; font-family:"DejaVu Sans","Noto Sans Symbols 2",serif; font-size:46px; color:#20231e; background:#eeeede; border:1px solid #a8ad9d; border-radius:8px; cursor:pointer; }
 .promotion-panel button:hover { background:#fff; transform:translateY(-2px); }
 .promotion-panel button:focus-visible { outline:3px solid #a6d276; outline-offset:3px; }
+
+
+/* Functional Watch, Coaches and mobile game panels. */
+.watch-page,.coaches-page { overflow-y:auto; }
+.watch-layout { display:grid; grid-template-columns:minmax(320px,1fr) minmax(260px,340px); gap:22px; align-items:start; }
+.watch-board-card,.watch-score-card,.coach-detail { background:#302e29; border:1px solid #49443b; border-radius:8px; padding:18px; min-width:0; }
+.watch-player { display:flex; align-items:center; gap:11px; padding:5px 2px 13px; }
+.watch-player + .watch-board { margin-bottom:13px; }
+.watch-player > div { display:flex; flex-direction:column; gap:3px; }
+.watch-player strong { font-size:13px; color:#f5f2e9; }
+.watch-player small { color:#aaa59a; font-size:11px; }
+.watch-avatar { display:grid; place-items:center; width:38px; height:38px; border-radius:7px; background:#454139; font-size:25px; }
+.watch-board { width:min(100%,620px); margin:auto; aspect-ratio:1; display:grid; grid-template-columns:repeat(8,1fr); overflow:hidden; border-radius:3px; box-shadow:0 10px 28px #0007; }
+.watch-square { display:grid; place-items:center; min-width:0; min-height:0; }
+.watch-light { background:#eeeed2; }
+.watch-dark { background:#769656; }
+.watch-white-piece,.watch-black-piece { font-family:"DejaVu Sans","Noto Sans Symbols 2",serif; font-size:clamp(20px,4.4vw,47px); line-height:1; }
+.watch-white-piece { color:#fff; text-shadow:0 1px 2px #222,0 0 2px #222; }
+.watch-black-piece { color:#24231f; text-shadow:0 1px 1px #fff5; }
+.watch-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:15px; }
+.watch-controls button { border:1px solid #514b40; border-radius:6px; padding:9px 11px; background:#454139; color:#f0ede5; cursor:pointer; font-size:11px; }
+.watch-controls .watch-play { color:#182313; background:#81b64c; border-color:#81b64c; font-weight:800; }
+.watch-progress { height:6px; margin:13px 0 8px; overflow:hidden; background:#514b40; border-radius:8px; }
+.watch-progress span { display:block; height:100%; background:#81b64c; transition:width .2s; }
+.watch-position { display:flex; justify-content:space-between; color:#aaa59a; font-size:11px; }
+.watch-position strong { color:#e7e4dc; }
+.watch-live-tag { align-self:flex-start; padding:8px 10px; border:1px solid #667d4d; border-radius:5px; color:#b6d48f; font-size:10px; font-weight:800; letter-spacing:.08em; }
+.watch-score-card { display:flex; flex-direction:column; max-height:680px; }
+.watch-score-list { min-height:0; overflow-y:auto; margin-top:12px; }
+.watch-move-pair { display:grid; grid-template-columns:36px 1fr 1fr; align-items:center; gap:5px; padding:5px 7px; border-radius:4px; color:#a9a397; font-size:12px; }
+.watch-move-pair.current { background:#3b4b32; color:#fff; }
+.watch-move-pair button { border:0; border-radius:3px; padding:5px 7px; text-align:left; color:#eeeae0; background:transparent; cursor:pointer; }
+.watch-move-pair button:hover:not(:disabled) { background:#ffffff12; }
+.watch-move-pair button:disabled { color:#a6ce76; cursor:default; font-weight:800; }
+.watch-caption { margin:16px 0 5px; color:#f2eee5; font-weight:800; font-size:12px; }
+.watch-note { color:#aaa59a; font-size:11px; line-height:1.55; }
+.coach-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(270px,.8fr); gap:20px; align-items:start; }
+.coach-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.coach-card { display:flex; flex-direction:column; align-items:flex-start; gap:9px; min-height:190px; padding:18px; text-align:left; border:1px solid #49443b; border-radius:8px; background:#302e29; color:#f1eee7; cursor:pointer; }
+.coach-card.active { border-color:#81b64c; box-shadow:inset 3px 0 #81b64c; background:#343d2d; }
+.coach-avatar,.coach-detail-avatar { display:grid; place-items:center; width:43px; height:43px; border-radius:8px; background:#454139; font-size:25px; }
+.coach-tag { color:#a6ce76; font-size:9px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; }
+.coach-card strong { font-size:14px; }
+.coach-card small { color:#b7b2a7; font-size:11px; line-height:1.5; }
+.coach-detail { position:sticky; top:10px; }
+.coach-detail-avatar { width:62px; height:62px; margin:20px 0 10px; font-size:34px; }
+.coach-detail h2 { margin:0 0 8px; font-size:22px; }
+.coach-detail p { color:#b7b2a7; font-size:12px; line-height:1.6; }
+.coach-tip { display:flex; flex-direction:column; gap:8px; margin:20px 0; padding:15px; border-left:3px solid #81b64c; background:#252720; }
+.coach-tip span { color:#a6ce76; font-size:9px; font-weight:800; letter-spacing:.1em; }
+.coach-tip strong { color:#eeeae0; font-size:13px; line-height:1.6; font-weight:600; }
+@media (max-width:780px) {
+  .play-area { justify-content:flex-start; overflow-y:auto; overflow-x:hidden; }
+  .game-column { flex:0 0 auto; }
+  .game-sidebar { display:flex; flex:0 0 auto; width:min(100%,650px); height:auto; max-height:none; min-height:320px; overflow:visible; }
+  .move-list { min-height:150px; }
+  .move-table { max-height:280px; overflow-y:auto; }
+  .settings-panel,.online-panel { max-height:none; }
+  .watch-layout,.coach-layout { grid-template-columns:minmax(0,1fr); }
+  .watch-score-card { max-height:380px; }
+  .coach-detail { position:static; }
+}
+@media (max-width:520px) {
+  .coach-grid { grid-template-columns:1fr; }
+  .watch-board-card,.watch-score-card,.coach-detail { padding:12px; }
+  .watch-controls button { padding:8px; }
+}
