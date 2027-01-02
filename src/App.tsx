@@ -52,7 +52,7 @@ function notationPiece(type: Move["piece"]["type"], color: Color) {
   return symbols[color][type];
 }
 
-function formatChessingMove(board: Board, move: Move, rights: CastlingRights, ep: Position | null) {
+function formatChessingMove(board: Board, move: Move, rights: CastlingRights) {
   const from = squareName(move.from);
   const to = squareName(move.to);
   const moving = notationPiece(move.piece.type, move.piece.color);
@@ -110,7 +110,7 @@ export default function App() {
       const pool = botDifficulty === "Easy" ? ranked.slice(0, Math.min(8, ranked.length)) : botDifficulty === "Medium" ? ranked.slice(0, Math.min(3, ranked.length)) : ranked.slice(0,1);
       const chosen = pool[Math.floor(Math.random() * pool.length)].move;
       const annotation = annotateMove(board, chosen, "black");
-      const notation = formatChessingMove(board, chosen, castlingRights, enPassantTarget);
+      const notation = formatChessingMove(board, chosen, castlingRights);
       setMoveHistory((history) => [...history, { move: chosen, annotation, notation }]);
       setBoard((current) => applyMove(current, chosen));
       setCastlingRights((current) => updateRights(current, chosen));
@@ -130,7 +130,7 @@ export default function App() {
       setSelected(null); setLegalMoves([]); setPendingPromotion(null); return;
     }
     const annotation = annotateMove(board, completedMove, turn);
-    const notation = formatChessingMove(board, completedMove, castlingRights, enPassantTarget);
+    const notation = formatChessingMove(board, completedMove, castlingRights);
     setMoveHistory((history) => [...history, { move: completedMove, annotation, notation }]);
     setBoard((current) => applyMove(current, completedMove));
     setCastlingRights((current) => updateRights(current, completedMove));
