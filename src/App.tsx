@@ -230,6 +230,7 @@ export default function App() {
               <span className="turn-indicator">{turn === "white" ? "WHITE TO MOVE" : "BLACK TO MOVE"}</span>
             </div>
             <div className="board-actions"><button onClick={startLocalGame}>↻ Local game</button><button onClick={startBotGame}>♟ Play bot</button><span>{botEnabled && turn === "black" ? "Bot is thinking…" : "Click a piece, then a destination square."}</span></div>
+            {pendingPromotion && <div className="promotion-panel" role="dialog" aria-modal="true" aria-label="Choose promotion"><strong>Promote pawn to</strong><div>{promotionChoices.map((choice) => <button key={choice} onClick={() => commitMove({ ...pendingPromotion, promotion: choice })} aria-label={`Promote to ${choice}`} title={choice}>{symbols[turn][choice]}</button>)}</div></div>}
           </div>
 
           <aside className="game-sidebar">
@@ -247,7 +248,6 @@ export default function App() {
             {!onlineGame && <div className="review-key"><strong>MOVE MARKS</strong><div><span>!!</span> Brilliant <span>!</span> Excellent <span>?</span> Mistake <span>??</span> Blunder</div><small>Chessing custom labels appear beside standard notation when relevant.</small></div>}
             {settingsOpen && <section className="settings-panel"><div className="settings-heading"><strong>Game settings</strong><button onClick={() => setSettingsOpen(false)}>✕</button></div><label className="settings-option"><span>Opponent</span><select value={botEnabled ? "bot" : "local"} onChange={e => e.target.value === "bot" ? startBotGame() : startLocalGame()}><option value="local">Local two-player</option><option value="bot">Chessing bot</option></select></label><label className="settings-option"><span>Bot difficulty</span><select value={botDifficulty} onChange={e => setBotDifficulty(e.target.value as "Easy"|"Medium"|"Hard")}><option>Easy</option><option>Medium</option><option>Hard</option></select></label><label className="settings-option"><span>Board theme</span><select value={boardTheme} onChange={e => setBoardTheme(e.target.value as "green"|"blue"|"wood")}><option value="green">Green</option><option value="blue">Blue</option><option value="wood">Wood</option></select></label><label className="settings-check"><input type="checkbox" checked={showCoordinates} onChange={e => setShowCoordinates(e.target.checked)} /> Show board coordinates</label><small>Hard uses the current lightweight Chessing evaluator, not Stockfish.</small></section>}
             <OnlinePanel onGameFound={handleGameFound} onGameState={handleGameState} onGameEnded={handleGameEnded} moveToSend={onlineMove} />
-            {pendingPromotion && <div className="promotion-panel"><strong>Choose promotion</strong><div>{promotionChoices.map((choice) => <button key={choice} onClick={() => commitMove({ ...pendingPromotion, promotion: choice })} aria-label={`Promote to ${choice}`}>{symbols[turn][choice]}</button>)}</div></div>}
           </aside>
         </section> : <section className="content-page">
           <div className="page-heading">
