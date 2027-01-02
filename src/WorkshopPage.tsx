@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createModPackage, createModpack, readModPackage, readModpack, type InstalledMod, type ModManifest } from "./modding/packages";
 
 const DB_NAME = "chessing-workshop";
@@ -58,7 +58,6 @@ export default function WorkshopPage() {
   const [status, setStatus] = useState("Loading your local Workshop library…");
   const [busy, setBusy] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
-  const installedIds = useMemo(() => new Set(mods.map(mod => mod.manifest.id)), [mods]);
 
   async function refresh() {
     try { setMods(await loadMods()); setStatus("Your Workshop library is stored in this browser."); }
