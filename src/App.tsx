@@ -158,7 +158,7 @@ export default function App() {
       <header className="main-nav">
         <a className="brand" href="/">chessing<span>.</span></a>
         <nav className="main-links" aria-label="Main navigation">{(["play", "puzzles", "learn", "watch"] as const).map(page => <button key={page} className={activePage === page ? "active" : ""} onClick={() => setActivePage(page)}>{page[0].toUpperCase() + page.slice(1)}</button>)}</nav>
-        <div className="nav-actions"><span className="online-pill"><i /> {onlineGame ? "Live multiplayer" : "Chessing online"}</span><button className="nav-new-game" onClick={startLocalGame}>＋ New game</button><button className="nav-settings" onClick={() => setSettingsOpen(v => !v)} aria-expanded={settingsOpen}>⚙ Settings</button></div>
+        <div className="nav-actions"><span className="online-pill"><i /> {onlineGame ? "Live multiplayer" : "Chessing online"}</span><button className="nav-new-game" onClick={() => { startLocalGame(); setActivePage("play"); }}>＋ New game</button><button className="nav-settings" onClick={() => setSettingsOpen(v => !v)} aria-expanded={settingsOpen}>⚙ Settings</button></div>
       </header>
 
       <div className="workspace">
@@ -191,8 +191,8 @@ export default function App() {
                     const isLastMove = !!lastMove && (samePosition(lastMove.from, position) || samePosition(lastMove.to, position));
                     const isLight = (rowIndex + colIndex) % 2 === 0;
                     return <button className={`square ${isLight ? "light" : "dark"} ${isSelected ? "selected" : ""} ${isTarget ? "target" : ""} ${isLastMove ? "last-move" : ""}`} key={`${rowIndex}-${colIndex}`} onClick={() => chooseSquare(position)} role="gridcell" aria-label={`${squareName(position)}${piece ? ` ${piece.color} ${piece.type}` : ""}`}>
-                      {showCoordinates && colIndex === 0 && <span className="coordinate rank">{8 - rowIndex}</span>}
-                      {showCoordinates && rowIndex === 7 && <span className="coordinate file">{String.fromCharCode(97 + colIndex)}</span>}
+                      {showCoordinates && colIndex === 0 && <span className="coordinate rank">{8 - position.row}</span>}
+                      {showCoordinates && rowIndex === 7 && <span className="coordinate file">{String.fromCharCode(97 + position.col)}</span>}
                       {piece && <img className="piece-image" src={`/pieces/${piece.color === "white" ? "w" : "b"}${({king:"K",queen:"Q",rook:"R",bishop:"B",knight:"N",pawn:"P"} as const)[piece.type]}.svg`} alt={`${piece.color} ${piece.type}`} draggable={false} />}
                       {isTarget && !piece && <span className="move-dot" />}{isTarget && piece && <span className="capture-ring" />}
                     </button>;
