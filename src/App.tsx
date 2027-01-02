@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import OnlinePanel, { type GameFound, type GameState } from "./OnlinePanel";
 import WatchPage from "./WatchPage";
 import CoachesPage from "./CoachesPage";
+import WorkshopPage from "./WorkshopPage";
 import { botProfiles, chooseBotMove } from "./core/bot";
 import { applyMove } from "./core/moves";
 import { analysePosition, annotateMove, type MoveAnnotation } from "./core/analysis";
@@ -90,7 +91,7 @@ export default function App() {
   const [botProfileId, setBotProfileId] = useState("rookie");
   const activeBot = botProfiles.find(profile => profile.id === botProfileId) ?? botProfiles[0];
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [activePage, setActivePage] = useState<"play" | "puzzles" | "learn" | "watch" | "coaches">("play");
+  const [activePage, setActivePage] = useState<"play" | "puzzles" | "learn" | "watch" | "coaches" | "workshop">("play");
   const [boardTheme, setBoardTheme] = useState<"green"|"blue"|"wood">("green");
   const [showCoordinates, setShowCoordinates] = useState(true);
   const onlineColor: Color | null = onlineGame ? (onlineGame.color === "w" ? "white" : "black") : null;
@@ -181,7 +182,7 @@ export default function App() {
     <main className="chessing-app">
       <header className="main-nav">
         <a className="brand" href="/">chessing<span>.</span></a>
-        <nav className="main-links" aria-label="Main navigation">{(["play", "puzzles", "learn", "watch", "coaches"] as const).map(page => <button key={page} className={activePage === page ? "active" : ""} onClick={() => setActivePage(page)}>{page[0].toUpperCase() + page.slice(1)}</button>)}</nav>
+        <nav className="main-links" aria-label="Main navigation">{(["play", "puzzles", "learn", "watch", "coaches", "workshop"] as const).map(page => <button key={page} className={activePage === page ? "active" : ""} onClick={() => setActivePage(page)}>{page[0].toUpperCase() + page.slice(1)}</button>)}</nav>
         <div className="nav-actions"><span className="online-pill"><i /> {onlineGame ? "Live multiplayer" : "Chessing online"}</span><button className="nav-new-game" onClick={() => { startLocalGame(); setActivePage("play"); }}>＋ New game</button><button className="nav-settings" onClick={() => setSettingsOpen(v => !v)} aria-expanded={settingsOpen}>⚙ Settings</button></div>
       </header>
 
@@ -192,6 +193,7 @@ export default function App() {
           <button className={`rail-item ${activePage === "learn" ? "selected" : ""}`} onClick={() => setActivePage("learn")}><span>▤</span><small>Learn</small></button>
           <button className={`rail-item ${activePage === "watch" ? "selected" : ""}`} onClick={() => setActivePage("watch")}><span>◉</span><small>Watch</small></button>
           <button className={`rail-item ${activePage === "coaches" ? "selected" : ""}`} onClick={() => setActivePage("coaches")}><span>★</span><small>Coaches</small></button>
+          <button className={`rail-item ${activePage === "workshop" ? "selected" : ""}`} onClick={() => setActivePage("workshop")}><span>⌘</span><small>Workshop</small></button>
           <div className="rail-bottom"><span className="avatar">C</span></div>
         </aside>
 
@@ -251,7 +253,7 @@ export default function App() {
             {settingsOpen && <section className="settings-panel"><div className="settings-heading"><strong>Game settings</strong><button onClick={() => setSettingsOpen(false)}>✕</button></div><label className="settings-option"><span>Opponent</span><select value={botEnabled ? "bot" : "local"} onChange={e => e.target.value === "bot" ? startBotGame() : startLocalGame()}><option value="local">Local two-player</option><option value="bot">Chessing bot</option></select></label><label className="settings-option"><span>Bot opponent</span><select value={botProfileId} onChange={e => setBotProfileId(e.target.value)}>{botProfiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name} · {profile.rating}</option>)}</select></label><label className="settings-option"><span>Board theme</span><select value={boardTheme} onChange={e => setBoardTheme(e.target.value as "green"|"blue"|"wood")}><option value="green">Green</option><option value="blue">Blue</option><option value="wood">Wood</option></select></label><label className="settings-check"><input type="checkbox" checked={showCoordinates} onChange={e => setShowCoordinates(e.target.checked)} /> Show board coordinates</label><small>Chessing uses its own search engine. These are original fan-made profiles, not imported Chess.com bots.</small></section>}
             <OnlinePanel onGameFound={handleGameFound} onGameState={handleGameState} onGameEnded={handleGameEnded} moveToSend={onlineMove} />
           </aside>
-        </section> : activePage === "watch" ? <WatchPage /> : activePage === "coaches" ? <CoachesPage /> : <section className="content-page">
+        </section> : activePage === "watch" ? <WatchPage /> : activePage === "coaches" ? <CoachesPage /> : activePage === "workshop" ? <WorkshopPage /> : <section className="content-page">
           <div className="page-heading">
             <div><span className="eyebrow">CHESSING / {activePage.toUpperCase()}</span>
               <h1>{activePage === "puzzles" ? "Train your tactical vision" : activePage === "learn" ? "Build your chess knowledge" : "Watch, study, improve"}</h1>
