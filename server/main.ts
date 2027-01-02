@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
+import { dirname, extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Chess } from "chess.js";
 import { WebSocket, WebSocketServer } from "ws";
@@ -25,10 +25,19 @@ function getAuth(req:import("node:http").IncomingMessage){const token=req.header
 function sendUser(id:string,msg:unknown){const ws=sockets.get(id);if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(msg));}
 function removeQueue(id:string){const i=queue.indexOf(id);if(i>=0)queue.splice(i,1);}
 function pair(a:string,b:string){const id=randomBytes(9).toString("hex"),room:Room={id,chess:new Chess(),players:{[a]:"w",[b]:"b"}};rooms.set(id,room);roomForUser.set(a,id);roomForUser.set(b,id);for(const [player,opponent] of [[a,b],[b,a]])sendUser(player,{type:"game:found",gameId:id,color:room.players[player],opponent:publicUser(byId(opponent)!)});}
+const webRoot=resolve(dirname(fileURLToPath(import.meta.url)),"..","dist");
+const mimeTypes:Record<string,string>={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".ico":"image/x-icon",".json":"application/json"};
+async function serveWeb(res:import("node:http").ServerResponse,pathname:string){
+ let file=resolve(webRoot,"."+pathname);
+ if(!file.startsWith(webRoot+sep)||!extname(file))file=join(webRoot,"index.html");
+ try{const body=await readFile(file);res.writeHead(200,{"content-type":mimeTypes[extname(file)]||"application/octet-stream"});res.end(body);}
+ catch{res.writeHead(404,{"content-type":"text/plain"});res.end("Not found");}
+}
 const server=createServer(async(req,res)=>{
  if(req.method==="OPTIONS"){res.writeHead(204,{"access-control-allow-origin":"*","access-control-allow-headers":"content-type,authorization","access-control-allow-methods":"GET,POST,OPTIONS"});res.end();return;}
  try{
   const url=new URL(req.url||"/","http://localhost");
+  if(req.method==="GET"&&!url.pathname.startsWith("/api/"))return await serveWeb(res,url.pathname);
   if(req.method==="GET"&&url.pathname==="/api/health")return send(res,200,{ok:true,version:"0.2.0"});
   if(req.method==="POST"&&url.pathname==="/api/register"){
    const d=await readBody(req),username=String(d.username||"").trim(),password=String(d.password||"");
