@@ -1,6 +1,6 @@
 import { applyMove } from "./moves";
 import { evaluatePosition } from "./analysis";
-import { getAllLegalMoves, getPositionStatus, initialCastlingRights } from "./rules";
+import { getAllLegalMoves, getPositionStatus } from "./rules";
 import type { Board, CastlingRights, Color, Move, Position } from "./types";
 
 export type BotStyle = "balanced" | "aggressive" | "tricky" | "chaotic";
