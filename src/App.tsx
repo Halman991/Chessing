@@ -12,7 +12,7 @@ const symbols = {
   black: { king: "♚", queen: "♛", rook: "♜", bishop: "♝", knight: "♞", pawn: "♟" },
 };
 const promotionChoices = ["queen", "rook", "bishop", "knight"] as const;
-type MarkedMove = { move: Move; annotation: MoveAnnotation };
+type MarkedMove = { move: Move; annotation: MoveAnnotation; notation: string };
 
 function updateRights(rights: CastlingRights, move: Move): CastlingRights {
   const next = { ...rights };
@@ -110,7 +110,8 @@ export default function App() {
       const pool = botDifficulty === "Easy" ? ranked.slice(0, Math.min(8, ranked.length)) : botDifficulty === "Medium" ? ranked.slice(0, Math.min(3, ranked.length)) : ranked.slice(0,1);
       const chosen = pool[Math.floor(Math.random() * pool.length)].move;
       const annotation = annotateMove(board, chosen, "black");
-      setMoveHistory((history) => [...history, { move: chosen, annotation }]);
+      const notation = formatChessingMove(board, chosen, castlingRights, enPassantTarget);
+      setMoveHistory((history) => [...history, { move: chosen, annotation, notation }]);
       setBoard((current) => applyMove(current, chosen));
       setCastlingRights((current) => updateRights(current, chosen));
       setEnPassantTarget(chosen.piece.type === "pawn" && Math.abs(chosen.to.row-chosen.from.row) === 2 ? { row:(chosen.to.row+chosen.from.row)/2, col:chosen.from.col } : null);
@@ -129,7 +130,8 @@ export default function App() {
       setSelected(null); setLegalMoves([]); setPendingPromotion(null); return;
     }
     const annotation = annotateMove(board, completedMove, turn);
-    setMoveHistory((history) => [...history, { move: completedMove, annotation }]);
+    const notation = formatChessingMove(board, completedMove, castlingRights, enPassantTarget);
+    setMoveHistory((history) => [...history, { move: completedMove, annotation, notation }]);
     setBoard((current) => applyMove(current, completedMove));
     setCastlingRights((current) => updateRights(current, completedMove));
     setEnPassantTarget(completedMove.piece.type === "pawn" && Math.abs(completedMove.to.row - completedMove.from.row) === 2
@@ -240,7 +242,7 @@ export default function App() {
             </div>}
             <section className="move-list">
               <div className="panel-title"><span>MOVE HISTORY</span><span>{moveHistory.length} HALF-MOVES</span></div>
-              {onlineGame ? (onlineHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Waiting for the first move</strong><small>Moves from both players will appear here.</small></div> : <div className="move-table">{onlineHistory.map((san,index)=><div className="move-row" key={index}><span className="move-number">{Math.floor(index/2)+1}{index%2===0?".":"..."}</span><strong>{san}</strong></div>)}</div>) : moveHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Your game starts here</strong><small>Make a move to see the move list and engine review.</small></div> : <div className="move-table">{moveHistory.map((entry, index) => <div className={`move-row ${index === moveHistory.length - 1 ? "latest" : ""}`} key={index}><span className="move-number">{Math.floor(index / 2) + 1}{index % 2 === 0 ? "." : "..."}</span><strong>{formatChessingMove(board, entry.move, castlingRights, enPassantTarget)}</strong><span className="standard-mark">{entry.annotation.standardMark}</span>{entry.annotation.mark && <span className="custom-mark">{entry.annotation.mark}</span>}<small>{entry.annotation.label}</small></div>)}</div>}
+              {onlineGame ? (onlineHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Waiting for the first move</strong><small>Moves from both players will appear here.</small></div> : <div className="move-table">{onlineHistory.map((san,index)=><div className="move-row" key={index}><span className="move-number">{Math.floor(index/2)+1}{index%2===0?".":"..."}</span><strong>{san}</strong></div>)}</div>) : moveHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Your game starts here</strong><small>Make a move to see the move list and engine review.</small></div> : <div className="move-table">{moveHistory.map((entry, index) => <div className={`move-row ${index === moveHistory.length - 1 ? "latest" : ""}`} key={index}><span className="move-number">{Math.floor(index / 2) + 1}{index % 2 === 0 ? "." : "..."}</span><strong>{entry.notation}</strong><span className="standard-mark">{entry.annotation.standardMark}</span>{entry.annotation.mark && <span className="custom-mark">{entry.annotation.mark}</span>}<small>{entry.annotation.label}</small></div>)}</div>}
             </section>
             {!onlineGame && <div className="review-key"><strong>MOVE MARKS</strong><div><span>!!</span> Brilliant <span>!</span> Excellent <span>?</span> Mistake <span>??</span> Blunder</div><small>Chessing custom labels appear beside standard notation when relevant.</small></div>}
             {settingsOpen && <section className="settings-panel"><div className="settings-heading"><strong>Game settings</strong><button onClick={() => setSettingsOpen(false)}>✕</button></div><label className="settings-option"><span>Opponent</span><select value={botEnabled ? "bot" : "local"} onChange={e => e.target.value === "bot" ? startBotGame() : startLocalGame()}><option value="local">Local two-player</option><option value="bot">Chessing bot</option></select></label><label className="settings-option"><span>Bot difficulty</span><select value={botDifficulty} onChange={e => setBotDifficulty(e.target.value as "Easy"|"Medium"|"Hard")}><option>Easy</option><option>Medium</option><option>Hard</option></select></label><label className="settings-option"><span>Board theme</span><select value={boardTheme} onChange={e => setBoardTheme(e.target.value as "green"|"blue"|"wood")}><option value="green">Green</option><option value="blue">Blue</option><option value="wood">Wood</option></select></label><label className="settings-check"><input type="checkbox" checked={showCoordinates} onChange={e => setShowCoordinates(e.target.checked)} /> Show board coordinates</label><small>Hard uses the current lightweight Chessing evaluator, not Stockfish.</small></section>}
