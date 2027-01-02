@@ -1,4 +1,4 @@
-import { createZip, readZip } from "./archive";
+import { createZip, readZip, readZipRaw } from "./archive";
 
 export type ModType = "gameplay" | "extension";
 export type ModManifest = {
@@ -51,13 +51,10 @@ export async function readModPackage(buffer: ArrayBuffer): Promise<InstalledMod>
 export async function createModpack(mods: InstalledMod[], name: string, id: string) {
   if (!mods.length) throw new Error("Add at least one installed mod to the modpack.");
   if (!idPattern.test(id)) throw new Error("Modpack ID must use lowercase letters, numbers, dots, underscores or hyphens.");
-  const files: Record<string, string> = {};
+  const files: Record<string, string | Uint8Array> = {};
   for (const mod of mods) {
     const blob = await createZip(mod.files);
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    let binary = "";
-    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    files[`mods/${mod.manifest.id}.cm.base64`] = btoa(binary);
+    files[`mods/${mod.manifest.id}.cm`] = new Uint8Array(await blob.arrayBuffer());
   }
   const manifest: PackManifest = { id, name, version: "1.0.0", description: "Chessing modpack", mods: mods.map(mod => mod.manifest.id) };
   files["meta.json"] = JSON.stringify(manifest, null, 2);
@@ -66,17 +63,15 @@ export async function createModpack(mods: InstalledMod[], name: string, id: stri
 }
 
 export async function readModpack(buffer: ArrayBuffer): Promise<{ manifest: PackManifest; mods: InstalledMod[] }> {
-  const files = await readZip(buffer);
-  if (!files["meta.json"]) throw new Error("A .cmp package needs a root meta.json.");
-  const manifest = JSON.parse(files["meta.json"]) as PackManifest;
+  const rawFiles = await readZipRaw(buffer);
+  if (!rawFiles["meta.json"]) throw new Error("A .cmp package needs a root meta.json.");
+  const manifest = JSON.parse(new TextDecoder().decode(rawFiles["meta.json"])) as PackManifest;
   if (!manifest.id || !idPattern.test(manifest.id) || !Array.isArray(manifest.mods)) throw new Error("Invalid modpack manifest.");
   const mods: InstalledMod[] = [];
   for (const id of manifest.mods) {
-    const encoded = files[`mods/${id}.cm.base64`];
-    if (!encoded) throw new Error(`Modpack is missing ${id}.cm.`);
-    const binary = atob(encoded);
-    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-    const mod = await readModPackage(bytes.buffer);
+    const bytes = rawFiles[`mods/${id}.cm`];
+    if (!bytes) throw new Error(`Modpack is missing ${id}.cm.`);
+    const mod = await readModPackage(bytes.slice().buffer);
     if (mod.manifest.id !== id) throw new Error("A mod filename does not match its manifest ID.");
     mods.push(mod);
   }
