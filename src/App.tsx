@@ -48,6 +48,27 @@ function squareName(position: Position) {
   return String.fromCharCode(97 + position.col) + (8 - position.row);
 }
 
+function notationPiece(type: Move["piece"]["type"], color: Color) {
+  return symbols[color][type];
+}
+
+function formatChessingMove(board: Board, move: Move, rights: CastlingRights, ep: Position | null) {
+  const from = squareName(move.from);
+  const to = squareName(move.to);
+  const moving = notationPiece(move.piece.type, move.piece.color);
+  const captured = move.captured ? notationPiece(move.captured.type, move.captured.color) : "";
+  const capture = move.captured !== null || !!move.isEnPassant;
+  const nextBoard = applyMove(board, move);
+  const nextRights = updateRights(rights, move);
+  const nextEp = move.piece.type === "pawn" && Math.abs(move.to.row - move.from.row) === 2
+    ? { row: (move.to.row + move.from.row) / 2, col: move.from.col } : null;
+  const nextTurn = oppositeColor(move.piece.color);
+  const nextStatus = getPositionStatus(nextBoard, nextTurn, nextRights, nextEp);
+  const suffix = nextStatus === "checkmate" ? "#" : nextStatus === "check" ? "+" : "";
+  const promotion = move.promotion ? "=" + notationPiece(move.promotion, move.piece.color) : "";
+  return moving + from + (capture ? "x" + (captured || "♟") : "") + to + promotion + suffix;
+}
+
 export default function App() {
   const [board, setBoard] = useState<Board>(() => createInitialBoard());
   const [turn, setTurn] = useState<Color>("white");
@@ -219,7 +240,7 @@ export default function App() {
             </div>}
             <section className="move-list">
               <div className="panel-title"><span>MOVE HISTORY</span><span>{moveHistory.length} HALF-MOVES</span></div>
-              {onlineGame ? (onlineHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Waiting for the first move</strong><small>Moves from both players will appear here.</small></div> : <div className="move-table">{onlineHistory.map((san,index)=><div className="move-row" key={index}><span className="move-number">{Math.floor(index/2)+1}{index%2===0?".":"..."}</span><strong>{san}</strong></div>)}</div>) : moveHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Your game starts here</strong><small>Make a move to see the move list and engine review.</small></div> : <div className="move-table">{moveHistory.map((entry, index) => <div className={`move-row ${index === moveHistory.length - 1 ? "latest" : ""}`} key={index}><span className="move-number">{Math.floor(index / 2) + 1}{index % 2 === 0 ? "." : "..."}</span><strong>{entry.move.piece.type[0].toUpperCase()}{squareName(entry.move.from)}–{squareName(entry.move.to)}{entry.move.promotion ? "=" + entry.move.promotion[0].toUpperCase() : ""}</strong><span className="standard-mark">{entry.annotation.standardMark}</span>{entry.annotation.mark && <span className="custom-mark">{entry.annotation.mark}</span>}<small>{entry.annotation.label}</small></div>)}</div>}
+              {onlineGame ? (onlineHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Waiting for the first move</strong><small>Moves from both players will appear here.</small></div> : <div className="move-table">{onlineHistory.map((san,index)=><div className="move-row" key={index}><span className="move-number">{Math.floor(index/2)+1}{index%2===0?".":"..."}</span><strong>{san}</strong></div>)}</div>) : moveHistory.length === 0 ? <div className="empty-moves"><span>♟</span><strong>Your game starts here</strong><small>Make a move to see the move list and engine review.</small></div> : <div className="move-table">{moveHistory.map((entry, index) => <div className={`move-row ${index === moveHistory.length - 1 ? "latest" : ""}`} key={index}><span className="move-number">{Math.floor(index / 2) + 1}{index % 2 === 0 ? "." : "..."}</span><strong>{formatChessingMove(board, entry.move, castlingRights, enPassantTarget)}</strong><span className="standard-mark">{entry.annotation.standardMark}</span>{entry.annotation.mark && <span className="custom-mark">{entry.annotation.mark}</span>}<small>{entry.annotation.label}</small></div>)}</div>}
             </section>
             {!onlineGame && <div className="review-key"><strong>MOVE MARKS</strong><div><span>!!</span> Brilliant <span>!</span> Excellent <span>?</span> Mistake <span>??</span> Blunder</div><small>Chessing custom labels appear beside standard notation when relevant.</small></div>}
             {settingsOpen && <section className="settings-panel"><div className="settings-heading"><strong>Game settings</strong><button onClick={() => setSettingsOpen(false)}>✕</button></div><label className="settings-option"><span>Opponent</span><select value={botEnabled ? "bot" : "local"} onChange={e => e.target.value === "bot" ? startBotGame() : startLocalGame()}><option value="local">Local two-player</option><option value="bot">Chessing bot</option></select></label><label className="settings-option"><span>Bot difficulty</span><select value={botDifficulty} onChange={e => setBotDifficulty(e.target.value as "Easy"|"Medium"|"Hard")}><option>Easy</option><option>Medium</option><option>Hard</option></select></label><label className="settings-option"><span>Board theme</span><select value={boardTheme} onChange={e => setBoardTheme(e.target.value as "green"|"blue"|"wood")}><option value="green">Green</option><option value="blue">Blue</option><option value="wood">Wood</option></select></label><label className="settings-check"><input type="checkbox" checked={showCoordinates} onChange={e => setShowCoordinates(e.target.checked)} /> Show board coordinates</label><small>Hard uses the current lightweight Chessing evaluator, not Stockfish.</small></section>}
